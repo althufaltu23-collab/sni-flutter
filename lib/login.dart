@@ -25,9 +25,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _busy = true);
     final db = await Api.loadAll();
-    final s = Api.findStudent(db, _id.text, _pin.text);
     if (!mounted) return;
     setState(() => _busy = false);
+
+    // The student list being empty means the data never arrived - that is a
+    // connection problem, not a wrong PIN. Saying "wrong PIN" here sent people
+    // hunting for a password that was already correct.
+    final list = (db['students'] as List?) ?? [];
+    if (list.isEmpty) {
+      _msg('Server se data nahi aaya. Internet check karke phir try karein.');
+      return;
+    }
+
+    final s = Api.findStudent(db, _id.text, _pin.text);
     if (s == null) {
       _msg('Student ID ya PIN galat hai');
       return;
