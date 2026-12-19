@@ -33,7 +33,8 @@ class _LoginScreenState extends State<LoginScreen> {
     // hunting for a password that was already correct.
     final list = (db['students'] as List?) ?? [];
     if (list.isEmpty) {
-      _msg('Server se data nahi aaya. Internet check karke phir try karein.');
+      final why = Api.lastError ?? Api.lastDetail ?? 'no response';
+      _msg('Server se data nahi aaya. Detail: $why');
       return;
     }
 
