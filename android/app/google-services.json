@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "388645911949",
+    "project_id": "sri-narayana-institute",
+    "storage_bucket": "sri-narayana-institute.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:388645911949:android:7a46484f714060097411c4",
+        "android_client_info": {
+          "package_name": "com.srinarayana.institute"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXY9zLxiiJymCQycZwfX9ZnAGWl5OtcZQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:388645911949:android:be75c2c86b9315ce7411c4",
+        "android_client_info": {
+          "package_name": "com.srinarayana.institute.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXY9zLxiiJymCQycZwfX9ZnAGWl5OtcZQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

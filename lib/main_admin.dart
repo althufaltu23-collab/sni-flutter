@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'theme.dart';
+import 'admin.dart';
+import 'api.dart';
+import 'session.dart';
+
+/// Separate admin app entry point.
+/// Built as its own APK so teachers and admins never see the student portal.
+void main() => runApp(const SniAdminApp());
+
+class SniAdminApp extends StatelessWidget {
+  const SniAdminApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Sri Narayana Institute Admin',
+      debugShowCheckedModeBanner: false,
+      theme: T.theme,
+      home: const AdminGate(),
+    );
+  }
+}
+
+
+/// Decides on launch whether the office is already signed in.
+///
+/// The admin app used to open straight on the login form every time, so
+/// closing and reopening it - or the phone reclaiming memory - looked exactly
+/// like being logged out without ever tapping Logout.
+class AdminGate extends StatefulWidget {
+  const AdminGate({super.key});
+  @override
+  State<AdminGate> createState() => _AdminGateState();
+}
+
+class _AdminGateState extends State<AdminGate> {
+  @override
+  void initState() {
+    super.initState();
+    _boot();
+  }
+
+  Future<void> _boot() async {
+    final saved = await Session.load();
+    if (saved == null) {
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const AdminLogin()));
+      }
+      return;
+    }
+    final db = await Api.loadAll();
+    final teachers = ((db['teachers'] as List?) ?? []);
+    Map<String, dynamic>? found;
+    for (final t in teachers) {
+      if (t is! Map) continue;
+      if ('${t['id'] ?? ''}'.trim().toUpperCase() ==
+          saved[0].trim().toUpperCase()) {
+        final stored = '${t['pin'] ?? ''}'.trim();
+        final h = stored.startsWith('p1\$') ? stored : Api.hashPin(stored);
+        if (h == saved[1]) {
+          found = Map<String, dynamic>.from(t);
+          break;
+        }
+      }
+    }
+    if (!mounted) return;
+    if (found == null) {
+      Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const AdminLogin()));
+      return;
+    }
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => AdminScreen(teacher: found!, db: db)));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        backgroundColor: Color(0xFF1B3A5C),
+        body: Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        ),
+      );
+}
+
+class AdminLogin extends StatefulWidget {
+  const AdminLogin({super.key});
+  @override
+  State<AdminLogin> createState() => _AdminLoginState();
+}
+
+class _AdminLoginState extends State<AdminLogin> {
+  final _id = TextEditingController();
+  final _pin = TextEditingController();
+  bool _hide = true;
+  bool _busy = false;
+
+  Future<void> _login() async {
+    setState(() => _busy = true);
+    final db = await Api.loadAll();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final teachers = ((db['teachers'] as List?) ?? []);
+    Map<String, dynamic>? found;
+    for (final t in teachers) {
+      if (t is! Map) continue;
+      if ('${t['id'] ?? ''}'.trim().toUpperCase() == _id.text.trim().toUpperCase() &&
+          (() {
+            final stored = '${t['pin'] ?? ''}'.trim();
+            final typed = _pin.text.trim();
+            return stored.startsWith('p1\$')
+                ? stored == Api.hashPin(typed)
+                : stored == typed;
+          })()) {
+        found = Map<String, dynamic>.from(t);
+        break;
+      }
+    }
+    if (found == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Admin ID ya PIN galat hai'),
+          behavior: SnackBarBehavior.floating));
+      return;
+    }
+    // Remember this login, so closing the app does not sign the office out.
+    await Session.save(_id.text.trim(), _pin.text.trim());
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => AdminScreen(teacher: found!, db: db)));
+  }
+
+  Widget _f(TextEditingController c, String hint, {bool secret = false, Widget? suffix}) =>
+      Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.14),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withOpacity(0.22)),
+        ),
+        child: TextField(
+          controller: c,
+          obscureText: secret ? _hide : false,
+          style: const TextStyle(color: Colors.white, fontSize: 15),
+          decoration: InputDecoration(
+            icon: const Icon(Icons.lock_outline, color: Colors.white70, size: 20),
+            hintText: hint,
+            hintStyle: const TextStyle(color: Colors.white60, fontSize: 15),
+            border: InputBorder.none,
+            suffixIcon: suffix,
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF3A5578), Color(0xFF2C4566), Color(0xFF1E3550)],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(26, 64, 26, 40),
+            child: Column(
+              children: [
+                Container(
+                  width: 126,
+                  height: 126,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: const Color(0xFFD4AF37), width: 3),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withOpacity(0.30),
+                          blurRadius: 26,
+                          offset: const Offset(0, 10))
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(23),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Image.asset('assets/logo.png',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.center,
+                          errorBuilder: (_, __, ___) => const Icon(
+                              Icons.admin_panel_settings_rounded,
+                              size: 52,
+                              color: T.navy)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                const Text('Admin Portal',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text('Sri Narayana Institute',
+                    style: TextStyle(
+                        color: Colors.white.withOpacity(0.75), fontSize: 13)),
+                const SizedBox(height: 30),
+                _f(_id, 'Admin ID'),
+                _f(_pin, 'PIN',
+                    secret: true,
+                    suffix: IconButton(
+                      icon: Icon(
+                          _hide ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                          color: Colors.white70,
+                          size: 20),
+                      onPressed: () => setState(() => _hide = !_hide),
+                    )),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: _busy ? null : _login,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF1E3550),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: _busy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Login',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
