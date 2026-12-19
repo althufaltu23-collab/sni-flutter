@@ -66,9 +66,24 @@ class Api {
     }
   }
 
+  /// Last transport-level detail, so a failed load can say what actually went
+  /// wrong instead of a generic message.
+  static String? lastDetail;
+
   static Future<Map<String, dynamic>> _doc(String path) async {
-    final r = await http.get(Uri.parse('$base/$path?key=$key'));
-    if (r.statusCode != 200) return {};
+    final uri = Uri.parse('$base/$path?key=$key');
+    final http.Response r;
+    try {
+      r = await http.get(uri).timeout(const Duration(seconds: 25));
+    } catch (e) {
+      lastDetail = 'network: ${e.runtimeType}';
+      rethrow;
+    }
+    if (r.statusCode != 200) {
+      lastDetail = 'HTTP ${r.statusCode}: ${r.body.length > 160 ? r.body.substring(0, 160) : r.body}';
+      return {};
+    }
+    lastDetail = 'HTTP 200';
     final j = jsonDecode(r.body) as Map<String, dynamic>;
     final fields = (j['fields'] as Map?) ?? {};
     final data = (fields['data'] as Map?)?['stringValue'] as String?;
@@ -118,7 +133,7 @@ class Api {
       final content = await _doc('snisync/content');
       out.addAll(content);
       if (!out.containsKey('students') || (out['students'] as List).isEmpty) {
-        lastError = 'Could not load student records';
+        lastError = 'Could not load student records (${lastDetail ?? "no response"})';
         final cached = await _cached();
         if (cached != null) return cached;
         return out;
@@ -126,7 +141,7 @@ class Api {
       // Keep a copy on the phone for the next time there is no connection.
       await _saveCache(out);
     } catch (e) {
-      lastError = 'No connection - showing the last saved copy';
+      lastError = 'No connection: $e (${lastDetail ?? ""})';
       final cached = await _cached();
       if (cached != null) return cached;
     }
