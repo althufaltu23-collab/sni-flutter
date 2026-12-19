@@ -28,7 +28,8 @@ android {
     ndkVersion = "27.0.12077973"  // required by firebase, connectivity_plus, file_picker
 
     compileOptions {
-        // flutter_local_notifications 18.x requires core library desugaring.
+        // flutter_local_notifications needs core library desugaring; without
+        // this the build stops at :app:checkReleaseAarMetadata.
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
