@@ -138,7 +138,7 @@ class TransportScreen extends StatelessWidget {
       backgroundColor: T.canvas,
       body: empty
           ? U.empty(Icons.directions_bus_rounded, 'No Transport',
-              'Bus route and stop details will appear here if you use school transport.')
+              'Bus route and stop details will appear here if you use institute transport.')
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
               child: U.card(
