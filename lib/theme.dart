@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 class T {
-  static const navy = Color(0xFF1B3A5C);
-  static const navy2 = Color(0xFF16304C);
-  static const canvas = Color(0xFFF4F6F9);
+  static const navy = Color(0xFF1E3A8A);   // deep royal blue
+  static const navy2 = Color(0xFF172F6E);
+  static const canvas = Color(0xFFF8FAFC);  // soft cool grey
+  static const teal = Color(0xFF0D9488);   // secondary accent
+  static const line2 = Color(0xFFE2E8F0);  // card border
   static const ink = Color(0xFF16233A);
   static const dim = Color(0xFF8A94A6);
   static const indigo = Color(0xFF5B4BE0);
