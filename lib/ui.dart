@@ -44,10 +44,14 @@ class U {
         ),
       );
 
-  static Widget empty(IconData ic, String title, String msg) => SizedBox(
-        height: 520,
+  static Widget empty(IconData ic, String title, String msg) => LayoutBuilder(
+        builder: (context, box) => ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight.isFinite ? box.maxHeight : 520),
+        child: Center(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 104,
@@ -70,6 +74,8 @@ class U {
                       fontSize: 13, color: T.dim, height: 1.55)),
             ),
           ],
+        ),
+        ),
         ),
       );
 
