@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'student_notifications.dart';
 import 'sent_items.dart';
 import 'suggestions.dart';
 import 'admin_receipts.dart';
@@ -736,6 +737,10 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     if (name == 'Notifications') {
       _push(NotifyScreen(db: _db));
+      return;
+    }
+    if (name == 'Inbox') {
+      _push(StudentNotificationsScreen(db: _db, allClasses: true));
       return;
     }
     if (name == 'Discounts') {
