@@ -108,6 +108,9 @@ class Push {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_kBound, studentId);
+      // Kept so the phone can keep receiving this class's notices after the
+      // student logs out, which the institute asked for.
+      if (cls.isNotEmpty) await p.setString('sni_bound_cls', cls);
       token ??= await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       await Services.registerPush(studentId: studentId, token: token!, cls: cls);
@@ -116,6 +119,10 @@ class Push {
 
   /// On logout the token stays alive; it is only unbound from the student so
   /// the next person on this phone does not receive that student's messages.
+  /// On logout the token stays alive and stays registered for the class this
+  /// phone was last used with, so notices keep arriving outside the app and
+  /// after logout. It is only unbound from the individual student, so the next
+  /// child on a shared phone does not see the previous one's private records.
   static Future<void> unbind(String studentId) async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -124,6 +131,13 @@ class Push {
       token ??= await FirebaseMessaging.instance.getToken();
       if (token != null) {
         await Services.registerPush(studentId: '', token: token!, cls: 'ALL');
+        final cls = p.getString('sni_bound_cls') ?? '';
+        if (cls.isNotEmpty && cls != 'ALL' && cls != 'ADMIN') {
+          // A second registration under the class keeps class-wide notices
+          // flowing to a logged-out phone.
+          await Services.registerPush(
+              studentId: 'cls_$cls', token: token!, cls: cls);
+        }
       }
     } catch (_) {}
   }
