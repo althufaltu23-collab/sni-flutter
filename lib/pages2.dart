@@ -239,7 +239,7 @@ class GalleryScreen extends StatelessWidget {
       backgroundColor: T.canvas,
       body: list.isEmpty
           ? U.empty(Icons.photo_library_rounded, 'No Albums',
-              'No school gallery albums published yet.')
+              'No institute gallery albums published yet.')
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
               child: GridView.count(
