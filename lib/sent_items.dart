@@ -45,6 +45,10 @@ const _buckets = <_Bucket>[
   _Bucket('Videos', 'videos', true, 'title', 'subj'),
   _Bucket('Fee Heads', 'feeTypes', true, 'name', 'amount'),
   _Bucket('Extra Dues', 'extraDues', true, 'title', 'amount'),
+  _Bucket('Notifications', 'notifs', false, 'title', 'body'),
+  _Bucket('Results', 'results', false, 'title', 'subj'),
+  _Bucket('Marks', 'marks', true, 'title', 'subj'),
+  _Bucket('Doubts', 'doubts', false, 'q', 'a'),
 ];
 
 class _SentItemsScreenState extends State<SentItemsScreen> {
