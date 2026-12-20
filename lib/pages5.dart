@@ -435,10 +435,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
   // rows used to switch a stored value that no screen ever read, so choosing
   // them changed nothing - a control that lied. They are marked as coming
   // rather than offered as if they worked.
+  // Hindi and Bengali were listed but never actually translated anything, so
+  // they are gone rather than left as dead options.
   static const _langs = <List<dynamic>>[
     ['English', 'en', true],
-    ['हिन्दी', 'hi', false],
-    ['বাংলা', 'bn', false],
   ];
   String get _sel => AppLang.code;
 
@@ -459,7 +459,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800, color: T.ink)),
                   const SizedBox(height: 6),
-                  const Text('English is available now. Hindi and Bengali are being prepared.',
+                  const Text('English is the app language.',
                       style: TextStyle(fontSize: 12.5, color: T.dim, height: 1.5)),
                   const SizedBox(height: 14),
                   ..._langs.map((l) => InkWell(
