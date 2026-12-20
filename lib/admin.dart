@@ -264,7 +264,7 @@ class _AdminScreenState extends State<AdminScreen> {
         backgroundColor: T.navy,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Add student'),
+        label: const Text('New Admission'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
@@ -392,7 +392,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _quick('Add student', Icons.person_add_alt_1_rounded, T.violet,
+                    _quick('New Admission', Icons.person_add_alt_1_rounded, T.violet,
                         () => _addStudent()),
                     _quick('Attendance', Icons.fact_check_rounded, T.green,
                         () => _featureTap('Attendance')),
