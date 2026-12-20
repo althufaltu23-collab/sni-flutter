@@ -126,12 +126,16 @@ class Api {
     lastError = null;
     final out = <String, dynamic>{};
     try {
-      final st = await _doc('snisync/students');
-      if (st['students'] is List) out['students'] = st['students'];
+      // Order matters. The content document carries a legacy 'students' key
+      // that is empty now, so loading it after the students document used to
+      // overwrite the real list with []. Load content first, then the
+      // dedicated documents, so the authoritative values win.
       final inst = await _doc('snisync/institute');
       out.addAll(inst);
       final content = await _doc('snisync/content');
       out.addAll(content);
+      final st = await _doc('snisync/students');
+      if (st['students'] is List) out['students'] = st['students'];
       if (!out.containsKey('students') || (out['students'] as List).isEmpty) {
         lastError = 'Could not load student records (${lastDetail ?? "no response"})';
         final cached = await _cached();
