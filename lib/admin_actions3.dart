@@ -280,6 +280,7 @@ class _ClassworkAddScreenState extends State<ClassworkAddScreen> {
   final _subj = TextEditingController(text: 'Maths');
   final _body = TextEditingController();
   bool _busy = false;
+  String _cls = 'all';
 
   @override
   void dispose() { _title.dispose(); _subj.dispose(); _body.dispose(); super.dispose(); }
@@ -295,7 +296,7 @@ class _ClassworkAddScreenState extends State<ClassworkAddScreen> {
       'title': _title.text.trim(),
       'subject': _subj.text.trim(),
       'body': _body.text.trim(),
-      'cls': 'all',
+      'cls': _cls,
       'date': _today(),
     });
     v2['classwork'] = c;
@@ -303,7 +304,7 @@ class _ClassworkAddScreenState extends State<ClassworkAddScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Notify.cls('all', 'New classwork', _title.text.trim());
+    if (ok) Notify.cls(_cls == 'all' ? null : _cls, 'New classwork', _title.text.trim());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'Classwork added' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
@@ -322,6 +323,33 @@ class _ClassworkAddScreenState extends State<ClassworkAddScreen> {
             const SizedBox(height: 12),
             TextField(controller: _body, maxLines: 4,
                 decoration: const InputDecoration(labelText: 'Details', border: OutlineInputBorder())),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _cls,
+              decoration: const InputDecoration(
+                  labelText: 'Send notification to', border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('Everyone')),
+                ...(((widget.db['classes'] as List?) ?? [])
+                    .map((e) => '$e')
+                    .where((e) => e.isNotEmpty)
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))),
+              ],
+              onChanged: (v) => setState(() => _cls = v ?? 'all')),
+
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _cls,
+              decoration: const InputDecoration(
+                  labelText: 'Send notification to', border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('Everyone')),
+                ...(((widget.db['classes'] as List?) ?? [])
+                    .map((e) => '$e')
+                    .where((e) => e.isNotEmpty)
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))),
+              ],
+              onChanged: (v) => setState(() => _cls = v ?? 'all')),
           ])),
         ]),
         floatingActionButton: FloatingActionButton.extended(
@@ -345,6 +373,7 @@ class _EventAddScreenState extends State<EventAddScreen> {
   final _body = TextEditingController();
   final _date = TextEditingController(text: _today());
   bool _busy = false;
+  String _cls = 'all';
 
   @override
   void dispose() { _title.dispose(); _body.dispose(); _date.dispose(); super.dispose(); }
@@ -366,7 +395,7 @@ class _EventAddScreenState extends State<EventAddScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Notify.cls('all', 'New event', _title.text.trim());
+    if (ok) Notify.cls(_cls == 'all' ? null : _cls, 'New event', _title.text.trim());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'Event created' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
@@ -385,6 +414,20 @@ class _EventAddScreenState extends State<EventAddScreen> {
             const SizedBox(height: 12),
             TextField(controller: _body, maxLines: 3,
                 decoration: const InputDecoration(labelText: 'Details', border: OutlineInputBorder())),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _cls,
+              decoration: const InputDecoration(
+                  labelText: 'Send notification to', border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('Everyone')),
+                ...(((widget.db['classes'] as List?) ?? [])
+                    .map((e) => '$e')
+                    .where((e) => e.isNotEmpty)
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))),
+              ],
+              onChanged: (v) => setState(() => _cls = v ?? 'all')),
+
           ])),
         ]),
         floatingActionButton: FloatingActionButton.extended(
@@ -407,6 +450,7 @@ class _SurveyAddScreenState extends State<SurveyAddScreen> {
   final _title = TextEditingController();
   final _body = TextEditingController();
   bool _busy = false;
+  String _cls = 'all';
 
   @override
   void dispose() { _title.dispose(); _body.dispose(); super.dispose(); }
@@ -428,7 +472,7 @@ class _SurveyAddScreenState extends State<SurveyAddScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Notify.cls('all', 'New survey', _title.text.trim());
+    if (ok) Notify.cls(_cls == 'all' ? null : _cls, 'New survey', _title.text.trim());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'Survey created' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
@@ -445,6 +489,20 @@ class _SurveyAddScreenState extends State<SurveyAddScreen> {
             const SizedBox(height: 12),
             TextField(controller: _body, maxLines: 4,
                 decoration: const InputDecoration(labelText: 'Questions or note', border: OutlineInputBorder())),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _cls,
+              decoration: const InputDecoration(
+                  labelText: 'Send notification to', border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('Everyone')),
+                ...(((widget.db['classes'] as List?) ?? [])
+                    .map((e) => '$e')
+                    .where((e) => e.isNotEmpty)
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))),
+              ],
+              onChanged: (v) => setState(() => _cls = v ?? 'all')),
+
           ])),
         ]),
         floatingActionButton: FloatingActionButton.extended(
@@ -469,6 +527,7 @@ class _PtmAddScreenState extends State<PtmAddScreen> {
   final _time = TextEditingController(text: '10:00 AM');
   final _note = TextEditingController();
   bool _busy = false;
+  String _cls = 'all';
 
   @override
   void dispose() { _title.dispose(); _date.dispose(); _time.dispose(); _note.dispose(); super.dispose(); }
@@ -490,7 +549,7 @@ class _PtmAddScreenState extends State<PtmAddScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Notify.cls('all', 'PTM scheduled', _title.text.trim());
+    if (ok) Notify.cls(_cls == 'all' ? null : _cls, 'PTM scheduled', _title.text.trim());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'PTM scheduled' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
@@ -511,6 +570,20 @@ class _PtmAddScreenState extends State<PtmAddScreen> {
             const SizedBox(height: 12),
             TextField(controller: _note, maxLines: 3,
                 decoration: const InputDecoration(labelText: 'Note', border: OutlineInputBorder())),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _cls,
+              decoration: const InputDecoration(
+                  labelText: 'Send notification to', border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('Everyone')),
+                ...(((widget.db['classes'] as List?) ?? [])
+                    .map((e) => '$e')
+                    .where((e) => e.isNotEmpty)
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))),
+              ],
+              onChanged: (v) => setState(() => _cls = v ?? 'all')),
+
           ])),
         ]),
         floatingActionButton: FloatingActionButton.extended(
