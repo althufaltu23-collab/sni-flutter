@@ -3,6 +3,7 @@ import 'theme.dart';
 import 'ui.dart';
 import 'opener.dart';
 import 'store.dart';
+import 'notify.dart';
 
 /// Homework the students have sent back.
 ///
@@ -13,6 +14,31 @@ class AdminHwSubsScreen extends StatelessWidget {
   final Map<String, dynamic> db;
   const AdminHwSubsScreen(
       {super.key, required this.students, required this.db});
+
+  /// Accept the work, or send it back. Either way the student gets a
+  /// notification naming the homework.
+  Future<void> _review(
+      BuildContext context, Map<String, dynamic> r, bool accept) async {
+    final ok = await Store.update('students', (d) {
+      for (final st in (d['students'] as List? ?? [])) {
+        if (st is! Map || '${st['id']}' != '${r['_id']}') continue;
+        final subs = List<dynamic>.from((st['hwSubs'] as List?) ?? []);
+        for (final x in subs) {
+          if (x is Map && '${x['at']}' == '${r['at']}' && '${x['title']}' == '${r['title']}') {
+            x['review'] = accept ? 'accepted' : 'sent_back';
+          }
+        }
+        st['hwSubs'] = subs;
+      }
+    });
+    if (!ok) return;
+    Notify.student(
+        '${r['_id']}',
+        accept ? 'Homework accepted' : 'Homework sent back',
+        accept
+            ? 'Your work on "${r['title'] ?? ''}" was accepted by the teacher.'
+            : 'Your work on "${r['title'] ?? ''}" was sent back. Please check and submit again.');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +125,24 @@ class AdminHwSubsScreen extends StatelessWidget {
                               label: const Text('Open file',
                                   style: TextStyle(fontSize: 12)),
                             ),
+                          // The office accepts or sends the work back, and
+                          // the student is told either way.
+                          TextButton.icon(
+                            onPressed: () => _review(context, r, true),
+                            icon: const Icon(Icons.check_circle_outline,
+                                size: 16, color: Color(0xFF1F9D55)),
+                            label: const Text('Accept',
+                                style: TextStyle(
+                                    fontSize: 12, color: Color(0xFF1F9D55))),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _review(context, r, false),
+                            icon: const Icon(Icons.undo_rounded,
+                                size: 16, color: Color(0xFFE0912B)),
+                            label: const Text('Send back',
+                                style: TextStyle(
+                                    fontSize: 12, color: Color(0xFFE0912B))),
+                          ),
                           // Submissions piled up forever with no way to clear
                           // one. This removes it from that student's record.
                           IconButton(
