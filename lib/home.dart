@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'theme.dart';
 import 'suggestions.dart';
+import 'student_notifications.dart';
+import 'admin_actions5.dart';
 import 'today_summary.dart';
 import 'loc_view.dart';
 import 'ui.dart';
@@ -167,6 +169,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ['Today Summary', 'summary', 'blue'],
       ['Health Records', 'health', 'rose'],
       ['Suggestion Box', 'suggest', 'violet'],
+      ['Notifications', 'bell', 'amber'],
+      ['Theme', 'theme', 'blue'],
       ['Transport', 'bus', 'amber'],
       ['Events', 'event', 'violet'],
       ['Surveys', 'survey', 'mint'],
@@ -356,6 +360,12 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
       case 'Suggestion Box':
         page = SuggestionBoxScreen(student: widget.student, db: widget.db);
+        break;
+      case 'Notifications':
+        page = StudentNotificationsScreen(student: widget.student, db: widget.db);
+        break;
+      case 'Theme':
+        page = const ThemeScreen();
         break;
       case 'Report':
         page = ReportsScreen(student: widget.student, db: widget.db);
