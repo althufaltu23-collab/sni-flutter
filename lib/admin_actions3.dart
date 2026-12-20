@@ -703,6 +703,19 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     if (ok) Navigator.pop(context, true);
   }
 
+  /// Every class the institute has, so the office picks instead of typing.
+  List<String> get _clsList {
+    final raw = ((widget.db['classes'] as List?) ?? [])
+        .map((e) => '$e'.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    final cur = _c['cls']!.text.trim();
+    if (cur.isNotEmpty && !raw.contains(cur)) raw.insert(0, cur);
+    return raw;
+  }
+
   Widget _f(String k, String label, {int lines = 1, bool num = false}) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: TextField(
@@ -739,7 +752,25 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
                 style: const TextStyle(fontSize: 11.5, color: T.dim)),
             const SizedBox(height: 14),
             _f('name', 'Full name'),
-            _f('cls', 'Class / Batch'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: DropdownButtonFormField<String>(
+                value: _clsList.contains(_c['cls']!.text.trim())
+                    ? _c['cls']!.text.trim()
+                    : null,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                    labelText: 'Class / Batch',
+                    border: OutlineInputBorder(),
+                    isDense: true),
+                items: _clsList
+                    .map((e) => DropdownMenuItem(
+                        value: e,
+                        child: Text(e, overflow: TextOverflow.ellipsis)))
+                    .toList(),
+                onChanged: (v) => setState(() => _c['cls']!.text = v ?? ''),
+              ),
+            ),
             _f('roll', 'Roll number'),
             _f('pin', 'PIN (blank = 1234)'),
             _f('mfee', 'Monthly fee', num: true),
