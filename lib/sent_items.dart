@@ -4,12 +4,13 @@ import 'store.dart';
 import 'theme.dart';
 import 'ui.dart';
 
-/// Everything the office has already sent out, in one place.
+/// Every collection the office publishes into, in one place.
 ///
-/// Notices, homework and classwork were written straight to the server and
-/// then vanished from view, so a notice posted by mistake could never be
-/// taken back. This lists all three with the class each went to, and removes
-/// a row on the server when you delete it.
+/// Notices, homework and classwork were the start; the office also publishes
+/// study material, gallery albums, events, surveys, PTM dates, quizzes,
+/// holidays, announcements, videos, fee heads and extra dues. All of them are
+/// listed here so anything sent by mistake can be edited or removed instead of
+/// being stuck on the server with no way back.
 class SentItemsScreen extends StatefulWidget {
   final Map<String, dynamic> db;
   const SentItemsScreen({super.key, required this.db});
@@ -18,9 +19,37 @@ class SentItemsScreen extends StatefulWidget {
   State<SentItemsScreen> createState() => _SentItemsScreenState();
 }
 
+/// One publishable collection: where it lives, what to call it, and which
+/// fields make a sensible title and subtitle.
+class _Bucket {
+  final String label;
+  final String key;      // key inside content or content.v2
+  final bool inV2;
+  final String titleField;
+  final String subField;
+  const _Bucket(this.label, this.key, this.inV2, this.titleField, this.subField);
+}
+
+const _buckets = <_Bucket>[
+  _Bucket('Notices', 'notices', false, 'title', 'body'),
+  _Bucket('Homework', 'homework', true, 'title', 'subj'),
+  _Bucket('Classwork', 'classwork', true, 'title', 'body'),
+  _Bucket('Study Material', 'notes', false, 'title', 'subject'),
+  _Bucket('Gallery', 'gallery', false, 'title', 'date'),
+  _Bucket('Events', 'events', false, 'title', 'body'),
+  _Bucket('Surveys', 'surveys', false, 'title', 'body'),
+  _Bucket('PTM', 'ptm', false, 'title', 'body'),
+  _Bucket('Quizzes', 'quizzes', false, 'title', 'subj'),
+  _Bucket('Holidays', 'holidays', false, 'title', 'date'),
+  _Bucket('Announcements', 'announces', false, 'title', 'body'),
+  _Bucket('Videos', 'videos', true, 'title', 'subj'),
+  _Bucket('Fee Heads', 'feeTypes', true, 'name', 'amount'),
+  _Bucket('Extra Dues', 'extraDues', true, 'title', 'amount'),
+];
+
 class _SentItemsScreenState extends State<SentItemsScreen> {
   late Map<String, dynamic> _db = widget.db;
-  String _kind = 'Notices';
+  int _which = 0;
   bool _busy = false;
 
   @override
@@ -35,26 +64,39 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
     setState(() => _db = fresh);
   }
 
+  _Bucket get _bucket => _buckets[_which];
+
   List<Map> get _rows {
-    final v2 = (_db['v2'] as Map?) ?? {};
+    final b = _bucket;
     final List raw;
-    if (_kind == 'Notices') {
-      raw = (_db['notices'] as List?) ?? [];
-    } else if (_kind == 'Homework') {
-      raw = (v2['homework'] as List?) ?? [];
+    if (b.inV2) {
+      final v2 = (_db['v2'] as Map?) ?? {};
+      raw = (v2[b.key] as List?) ?? [];
     } else {
-      raw = (v2['classwork'] as List?) ?? [];
+      raw = (_db[b.key] as List?) ?? [];
     }
     return raw.whereType<Map>().toList();
   }
+
+  /// Rewrite the list for the current bucket.
+  Future<bool> _write(List<dynamic> list) => Store.update('content', (data) {
+        final b = _bucket;
+        if (b.inV2) {
+          final v2 = Map<String, dynamic>.from((data['v2'] as Map?) ?? {});
+          v2[b.key] = list;
+          data['v2'] = v2;
+        } else {
+          data[b.key] = list;
+        }
+      });
 
   Future<void> _delete(Map m) async {
     final yes = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Delete this?'),
-        content: Text('"${m['title'] ?? m['subj'] ?? 'This item'}" will be '
-            'removed for every student it was sent to.'),
+        content: Text('"${m[_bucket.titleField] ?? ''}" will be removed for '
+            'everyone it was sent to.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -68,33 +110,80 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
     if (yes != true) return;
     setState(() => _busy = true);
     final id = '${m['id'] ?? ''}';
-    final ok = await Store.update('content', (data) {
-      if (_kind == 'Notices') {
-        final list = List<dynamic>.from((data['notices'] as List?) ?? []);
-        list.removeWhere((x) => x is Map && '${x['id']}' == id);
-        data['notices'] = list;
-      } else {
-        final v2 = Map<String, dynamic>.from((data['v2'] as Map?) ?? {});
-        final key = _kind == 'Homework' ? 'homework' : 'classwork';
-        final list = List<dynamic>.from((v2[key] as List?) ?? []);
-        list.removeWhere((x) => x is Map && '${x['id']}' == id);
-        v2[key] = list;
-        data['v2'] = v2;
-      }
-    });
+    final list = List<dynamic>.from(
+        (_bucket.inV2 ? (((_db['v2'] as Map?) ?? {})[_bucket.key] as List?) : (_db[_bucket.key] as List?)) ??
+            []);
+    list.removeWhere((x) => x is Map && '${x['id']}' == id);
+    final ok = await _write(list);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not delete — check the connection'),
-          behavior: SnackBarBehavior.floating));
+      _msg('Could not delete — check the connection');
       return;
     }
     await _reload();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Deleted'), behavior: SnackBarBehavior.floating));
+    _msg('Deleted');
   }
+
+  Future<void> _edit(Map m) async {
+    final b = _bucket;
+    final t = TextEditingController(text: '${m[b.titleField] ?? ''}');
+    final s = TextEditingController(text: '${m[b.subField] ?? ''}');
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Edit ${b.label}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+                controller: t,
+                decoration: InputDecoration(
+                    labelText: b.titleField, border: const OutlineInputBorder())),
+            const SizedBox(height: 10),
+            TextField(
+                controller: s,
+                maxLines: 3,
+                decoration: InputDecoration(
+                    labelText: b.subField, border: const OutlineInputBorder())),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save')),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    setState(() => _busy = true);
+    final id = '${m['id'] ?? ''}';
+    final list = List<dynamic>.from(
+        (b.inV2 ? (((_db['v2'] as Map?) ?? {})[b.key] as List?) : (_db[b.key] as List?)) ?? []);
+    for (final x in list) {
+      if (x is Map && '${x['id']}' == id) {
+        x[b.titleField] = t.text.trim();
+        x[b.subField] = s.text.trim();
+      }
+    }
+    final ok = await _write(list);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) {
+      _msg('Could not save');
+      return;
+    }
+    await _reload();
+    if (!mounted) return;
+    _msg('Saved');
+  }
+
+  void _msg(String m) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
 
   @override
   Widget build(BuildContext context) {
@@ -104,36 +193,36 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
       appBar: U.header(context, 'Sent Items'),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-            child: Row(
-              children: [
-                for (final k in ['Notices', 'Homework', 'Classwork'])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(k),
-                      selected: _kind == k,
-                      onSelected: (_) => setState(() => _kind = k),
-                      selectedColor: T.navy,
-                      labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _kind == k ? Colors.white : T.ink),
-                    ),
-                  ),
-              ],
+          SizedBox(
+            height: 54,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+              itemCount: _buckets.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => ChoiceChip(
+                label: Text(_buckets[i].label),
+                selected: _which == i,
+                onSelected: (_) => setState(() => _which = i),
+                selectedColor: T.navy,
+                labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _which == i ? Colors.white : T.ink),
+              ),
             ),
           ),
           Expanded(
             child: rows.isEmpty
-                ? U.empty(Icons.inbox_rounded, 'Nothing sent yet',
-                    'Whatever you publish will be listed here so you can remove it later.')
+                ? U.empty(Icons.inbox_rounded, 'Nothing here yet',
+                    'What you publish under ${_bucket.label} will be listed here so you can edit or remove it.')
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 96),
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 96),
                     itemCount: rows.length,
                     itemBuilder: (_, i) {
                       final m = rows[i];
+                      final title = '${m[_bucket.titleField] ?? ''}';
+                      final sub = '${m[_bucket.subField] ?? ''}';
                       final cls = '${m['cls'] ?? 'all'}';
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -145,11 +234,21 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('${m['title'] ?? m['subj'] ?? ''}',
+                                    Text(title.isEmpty ? '(no title)' : title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w800,
                                             color: T.ink)),
+                                    if (sub.isNotEmpty) ...[
+                                      const SizedBox(height: 3),
+                                      Text(sub,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontSize: 11.5, color: T.dim)),
+                                    ],
                                     const SizedBox(height: 4),
                                     Text(
                                         '${cls == 'all' ? 'Everyone' : cls}  ·  ${m['date'] ?? ''}',
@@ -157,6 +256,11 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
                                             fontSize: 11, color: T.dim)),
                                   ],
                                 ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined,
+                                    size: 19, color: T.navy),
+                                onPressed: _busy ? null : () => _edit(m),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete_outline,
