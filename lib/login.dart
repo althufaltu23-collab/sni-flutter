@@ -108,9 +108,18 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       final db = await Api.loadAll();
+      final list = (db['students'] as List?) ?? [];
+      if (list.isEmpty) {
+        final why = Api.lastError ?? Api.lastDetail ?? 'no response';
+        _msg('Server se data nahi aaya. Detail: $why');
+        return;
+      }
       final s = Api.findStudentBySaved(db, saved[0], saved[1]);
       if (s == null || !mounted) {
-        _msg('Could not restore your session');
+        // The saved copy no longer matches the PIN on record - most often
+        // because the PIN was changed after biometric was turned on.
+        await Session.disableBio();
+        _msg('PIN badal gaya hai. Ek baar PIN se login karke Biometric dobara on karein.');
         return;
       }
       Navigator.of(context).pushReplacement(
