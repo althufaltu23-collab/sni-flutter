@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'theme.dart';
+import 'suggestions.dart';
 import 'today_summary.dart';
 import 'loc_view.dart';
 import 'ui.dart';
@@ -43,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'Timetable', 'Notice Board', 'Gallery', 'Calendar', 'Notes', 'Quiz',
     'Messages', 'Doubts', 'PTM', 'Surveys', 'Events', 'Change Password',
     'ID Card', 'Online Exams', 'Library', 'Transport', 'Health Records',
+    'Suggestion Box',
     'Report', 'Backup', 'Settings', 'Language',
   ];
 
@@ -164,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ['Profile', 'user', 'slate'],
       ['Today Summary', 'summary', 'blue'],
       ['Health Records', 'health', 'rose'],
+      ['Suggestion Box', 'suggest', 'violet'],
       ['Transport', 'bus', 'amber'],
       ['Events', 'event', 'violet'],
       ['Surveys', 'survey', 'mint'],
@@ -350,6 +353,9 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
       case 'Health Records':
         page = HealthRecordsScreen(student: widget.student, db: widget.db);
+        break;
+      case 'Suggestion Box':
+        page = SuggestionBoxScreen(student: widget.student, db: widget.db);
         break;
       case 'Report':
         page = ReportsScreen(student: widget.student, db: widget.db);
