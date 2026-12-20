@@ -100,6 +100,31 @@ class _CloudScreenState extends State<CloudScreen> {
     }
   }
 
+  Future<void> _create() async {
+    final state = AppScope.of(context);
+    final code = CloudService.normalizeClub(_clubCtrl.text);
+    if (code.length < 3) {
+      _toast('Club code needs at least 3 letters or digits');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await CloudService.createClub(code, code);
+      await state.setClubCode(code);
+      _toast('Club $code created. Share this code with your team.');
+      if (!mounted) return;
+      setState(() {
+        _board = <CloudPlayer>[];
+        _busy = false;
+      });
+      await _refresh();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _toast(e.toString());
+    }
+  }
+
   Future<void> _join() async {
     final state = AppScope.of(context);
     final code = CloudService.normalizeClub(_clubCtrl.text);
@@ -107,6 +132,44 @@ class _CloudScreenState extends State<CloudScreen> {
       _toast('Club code needs at least 3 letters or digits');
       return;
     }
+    setState(() => _busy = true);
+    bool exists = false;
+    try {
+      exists = await CloudService.clubExists(code);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _toast('Could not reach the server. Check your internet.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    if (!exists) {
+      final makeIt = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Club not found'),
+          content: Text(
+            'There is no club with the code $code yet. '
+            'Do you want to create it now?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Create it'),
+            ),
+          ],
+        ),
+      );
+      if (makeIt == true) await _create();
+      return;
+    }
+
     await state.setClubCode(code);
     if (!mounted) return;
     setState(() => _board = <CloudPlayer>[]);
@@ -233,10 +296,24 @@ class _CloudScreenState extends State<CloudScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: _join,
-                icon: const Icon(Icons.login),
-                label: const Text('Join Club'),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : _create,
+                      icon: const Icon(Icons.add_circle_outline, size: 18),
+                      label: const Text('Create Club'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _busy ? null : _join,
+                      icon: const Icon(Icons.login, size: 18),
+                      label: const Text('Join Club'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -249,6 +326,7 @@ class _CloudScreenState extends State<CloudScreen> {
             children: const <Widget>[
               _Bullet('Score matches on your phone as usual. Everything stays offline.'),
               _Bullet('Tap "Publish my stats" when you have internet. Only the totals are uploaded.'),
+              _Bullet('Deleting a match also removes it from the club leaderboard.'),
               _Bullet('Every member with the same club code sees the same leaderboard.'),
               _Bullet('Server: free Cloudflare Worker with a D1 database, no account or login needed.'),
             ],

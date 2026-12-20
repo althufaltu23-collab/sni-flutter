@@ -108,6 +108,10 @@ class _ScoringScreenState extends State<ScoringScreen> {
                 value: 'abandon',
                 child: Text('Abandon match'),
               ),
+              const PopupMenuItem<String>(
+                value: 'delete',
+                child: Text('Delete match'),
+              ),
             ],
           ),
         ],
@@ -1369,6 +1373,33 @@ class _ScoringScreenState extends State<ScoringScreen> {
         match.resultText = 'Match abandoned';
         await state.updateMatch(match);
         if (mounted) setState(() {});
+        break;
+      case 'delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Delete this match?'),
+            content: const Text(
+              'The whole match and its scorecard will be removed, and the club '
+              'leaderboard will be updated. This cannot be undone.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) {
+          await state.deleteMatch(match.id);
+          if (mounted) Navigator.of(context).pop();
+        }
         break;
     }
   }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cloud.dart';
 import 'engine.dart';
 import 'models.dart';
 
@@ -219,6 +220,22 @@ class AppState extends ChangeNotifier {
     matches.removeWhere((e) => e.id == id);
     _scheduleSave();
     notifyListeners();
+    await _republishClub();
+  }
+
+  /// After a delete, push the fresh totals so the club leaderboard drops the
+  /// match too. Silent on failure: local data is already correct.
+  Future<void> _republishClub() async {
+    if (clubCode.isEmpty) return;
+    try {
+      final payload = CloudService.payloadFrom(this);
+      await CloudService.publish(clubCode, payload);
+      lastSyncAt = DateTime.now().millisecondsSinceEpoch;
+      _scheduleSave();
+      notifyListeners();
+    } catch (_) {
+      // Offline or server down: the next publish will fix it.
+    }
   }
 
   Future<void> addTournament(Tournament t) async {

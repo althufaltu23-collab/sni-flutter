@@ -129,7 +129,6 @@ class CloudService {
     final out = <Map<String, dynamic>>[];
     for (final p in state.players) {
       final c = state.career(p.id);
-      if (c.matches == 0 && c.innings == 0 && c.ballsBowled == 0) continue;
       final team = state.team(p.teamId);
       out.add(<String, dynamic>{
         'id': p.id,
@@ -149,16 +148,37 @@ class CloudService {
     return out;
   }
 
-  static Future<int> publish(String club, List<Map<String, dynamic>> players) async {
-    if (players.isEmpty) {
+  static Future<int> publish(
+    String club,
+    List<Map<String, dynamic>> players, {
+    List<String> remove = const <String>[],
+  }) async {
+    if (players.isEmpty && remove.isEmpty) {
       throw CloudException('No player stats to publish yet');
     }
     final data = await _post('/v1/sync', <String, dynamic>{
       'club': normalizeClub(club),
       'players': players,
+      'remove': remove,
     });
     final synced = data['synced'];
     return synced is int ? synced : players.length;
+  }
+
+  /// Creates a brand new club. Throws if the code is already taken.
+  static Future<String> createClub(String club, String name) async {
+    final data = await _post('/v1/club/create', <String, dynamic>{
+      'club': normalizeClub(club),
+      'name': name,
+    });
+    return (data['club'] ?? normalizeClub(club)).toString();
+  }
+
+  static Future<bool> clubExists(String club) async {
+    final data = await _get(
+      '/v1/club/exists?club=${Uri.encodeComponent(normalizeClub(club))}',
+    );
+    return data['exists'] == true;
   }
 
   static Future<List<CloudPlayer>> leaderboard(String club) async {

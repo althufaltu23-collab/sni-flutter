@@ -6,6 +6,7 @@ import '../store.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../utils/export.dart';
+import 'new_match_screen.dart';
 import '../widgets/charts.dart';
 import '../widgets/common.dart';
 import 'scoring_screen.dart';
@@ -38,6 +39,7 @@ class ScorecardScreen extends StatelessWidget {
                 PopupMenuItem<String>(value: 'csv', child: Text('Copy CSV')),
                 PopupMenuItem<String>(value: 'text', child: Text('Copy scorecard')),
                 PopupMenuItem<String>(value: 'edit', child: Text('Edit match')),
+                PopupMenuItem<String>(value: 'delete', child: Text('Delete match')),
               ],
             ),
           ],
@@ -100,11 +102,49 @@ class ScorecardScreen extends StatelessWidget {
           _toast(context, 'Scorecard copied to clipboard');
           break;
         case 'edit':
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => NewMatchScreen(existing: match),
+            ),
+          );
+          break;
+        case 'delete':
+          final ok = await _confirmDelete(context, match);
+          if (ok && context.mounted) Navigator.of(context).pop();
           break;
       }
     } catch (e) {
       _toast(context, 'Export failed: $e');
     }
+  }
+
+  Future<bool> _confirmDelete(BuildContext context, Match match) async {
+    final state = AppScope.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this match?'),
+        content: Text(
+          '"${match.displayName}" and its full scorecard will be deleted. '
+          'Player totals are recalculated and the club leaderboard is updated too. '
+          'This cannot be undone.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return false;
+    await state.deleteMatch(match.id);
+    return true;
   }
 
   void _toast(BuildContext context, String msg) {
