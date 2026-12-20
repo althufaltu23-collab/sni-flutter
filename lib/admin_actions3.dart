@@ -62,6 +62,10 @@ class _GalleryUploadScreenState extends State<GalleryUploadScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (ok) {
+      Notify.cls('all', 'New photo album',
+          _title.text.trim().isEmpty ? 'A new album was added' : _title.text.trim());
+    }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'Added to gallery' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
@@ -189,6 +193,10 @@ class _StudyUploadScreenState extends State<StudyUploadScreen> {
     final ok = await Services.save('content', data);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (ok) {
+      Notify.cls('all', 'New study material',
+          _title.text.trim().isEmpty ? 'New material uploaded' : _title.text.trim());
+    }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'Material uploaded' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
