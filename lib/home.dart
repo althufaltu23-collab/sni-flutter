@@ -122,64 +122,57 @@ class _HomeScreenState extends State<HomeScreen> {
 
   double _due() => FeeCalc.due(widget.student);
 
+  static const _quick = <List<String>>[
+    ['Fees', 'money', 'rose'],
+    ['Homework', 'hw', 'violet'],
+    ['Attendance', 'att', 'mint'],
+    ['Notice Board', 'bell', 'rose'],
+  ];
+
   static const _groups = <String, List<List<String>>>{
-    'PINNED BY YOU': [
-      ['Fees', 'money', 'rose'],
-      ['Homework', 'hw', 'violet'],
-      ['Attendance', 'att', 'mint'],
-      ['Notice Board', 'bell', 'rose'],
-    ],
-    'RECENTLY USED': [
-      ['Gallery', 'img', 'rose'],
-      ['Profile', 'user', 'blue'],
-      ['Timetable', 'table', 'amber'],
-      ['Receipts', 'receipt', 'mint'],
-    ],
-    'E-LEARNING': [
+    'Classroom & Study': [
       ['Notes', 'notes', 'violet'],
       ['Homework', 'hw', 'mint'],
-      ['Classwork', 'book', 'blue'],
+      ['Quiz', 'quiz', 'rose'],
       ['Syllabus', 'list', 'amber'],
+      ['Classwork', 'book', 'blue'],
       ['Study Center', 'study', 'violet'],
       ['Evaluated Sheets', 'sheet', 'mint'],
       ['Live Classes', 'video', 'rose'],
-      ['Quiz', 'quiz', 'rose'],
       ['Online Exams', 'chart', 'blue'],
       ['Library', 'library', 'amber'],
-      ['Reports', 'chart', 'blue'],
-      ['Location', 'pin', 'mint'],
     ],
-    'COMMUNICATION': [
+    'Campus & Alerts': [
       ['Notice Board', 'bell', 'rose'],
       ['Messages', 'chat', 'violet'],
       ['Doubts', 'doubt', 'amber'],
       ['Gallery', 'img', 'mint'],
-    ],
-    'ACADEMICS': [
-      ['Attendance', 'att', 'mint'],
-      ['Homework', 'hw', 'violet'],
-      ['Exams', 'chart', 'blue'],
-      ['Timetable', 'table', 'amber'],
-    ],
-    'CAMPUS & ADMIN': [
-      ['Fees', 'money', 'rose'],
-      ['ID Card', 'id', 'violet'],
+      ['Notifications', 'bell', 'amber'],
+      ['Events', 'event', 'violet'],
       ['Calendar', 'cal', 'blue'],
+      ['CCTV', 'camera', 'rose'],
+    ],
+    'Records & Finance': [
+      ['Fees', 'money', 'rose'],
+      ['Receipts', 'receipt', 'mint'],
+      ['Exams', 'chart', 'blue'],
+      ['Reports', 'chart', 'blue'],
+      ['Timetable', 'table', 'amber'],
+      ['Attendance', 'att', 'mint'],
+      ['ID Card', 'id', 'violet'],
       ['Profile', 'user', 'slate'],
       ['Today Summary', 'summary', 'blue'],
       ['Health Records', 'health', 'rose'],
-      ['Suggestion Box', 'suggest', 'violet'],
-      ['Notifications', 'bell', 'amber'],
-      ['Theme', 'theme', 'blue'],
       ['Transport', 'bus', 'amber'],
-      ['Events', 'event', 'violet'],
       ['Surveys', 'survey', 'mint'],
       ['PTM', 'meet', 'blue'],
-      ['CCTV', 'camera', 'rose'],
+      ['Suggestion Box', 'suggest', 'violet'],
+      ['Theme', 'theme', 'blue'],
       ['Settings', 'gear', 'blue'],
       ['Change Password', 'lock', 'violet'],
       ['Language', 'lang', 'mint'],
       ['Backup', 'cloud', 'amber'],
+      ['Location', 'pin', 'mint'],
     ],
   };
 
@@ -235,28 +228,49 @@ class _HomeScreenState extends State<HomeScreen> {
     return InkWell(
       onTap: () => _open(label),
       borderRadius: BorderRadius.circular(14),
-      child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-      child: Column(
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: _tintBg[tint],
-              shape: BoxShape.circle,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: T.line2, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
-            child: Icon(_icons[icon], size: 25, color: _tintFg[tint]),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF3B4658)),
-          ),
-        ],
-      ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: T.navy.withOpacity(0.07),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(_icons[icon], size: 21, color: T.navy),
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    color: Color(0xFF334155)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -507,6 +521,81 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: Colors.white),
                       tooltip: 'Notices',
                       onPressed: () => _open('Notice Board'),
+                    ),
+                  ],
+                ),
+              ),
+              // Greeting card: who you are, which class, and today's attendance
+              // at a glance, so a parent does not have to open a screen to know.
+              Container(
+                margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: T.line2, width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withOpacity(0.05),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_greeting(),
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: T.teal)),
+                          const SizedBox(height: 3),
+                          Text(_name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: T.ink)),
+                          const SizedBox(height: 2),
+                          Text('Class $_cls',
+                              style: const TextStyle(fontSize: 11.5, color: T.dim)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: _todayPresent
+                            ? T.teal.withOpacity(0.12)
+                            : const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                              _todayPresent
+                                  ? Icons.check_circle_rounded
+                                  : Icons.schedule_rounded,
+                              size: 15,
+                              color: _todayPresent
+                                  ? T.teal
+                                  : const Color(0xFFB45309)),
+                          const SizedBox(width: 5),
+                          Text(_todayPresent ? 'Present today' : 'Not marked yet',
+                              style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _todayPresent
+                                      ? T.teal
+                                      : const Color(0xFFB45309))),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -837,24 +926,96 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  /// True only when the office has actually marked this student present today.
+  bool get _todayPresent {
+    final n = DateTime.now();
+    final key =
+        '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+    final v4 = (_live['v4'] as Map?) ?? {};
+    final att = ((v4['att'] as Map?) ?? {})[key] as Map? ?? {};
+    return att['${widget.student['id']}'] == true;
+  }
+
   Widget _all() {
     final children = <Widget>[];
+
+    // Top row: the four things a parent reaches for most, larger and scrollable.
+    if (_q.isEmpty) {
+      children.add(_section('Quick Actions'));
+      children.add(SizedBox(
+        height: 96,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: _quick.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (_, i) => _quickCard(_quick[i][0], _quick[i][1]),
+        ),
+      ));
+      children.add(const SizedBox(height: 6));
+    }
+
     _groups.forEach((title, items) {
       final visible = items.where((i) =>
           _q.isEmpty || i[0].toLowerCase().contains(_q.toLowerCase())).toList();
       if (visible.isEmpty) return;
       children.add(_section(title));
       children.add(GridView.count(
-        crossAxisCount: 4,
+        crossAxisCount: 3,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        childAspectRatio: 0.78,
+        childAspectRatio: 1.12,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
         children: visible.map((i) => _cell(i[0], i[1], i[2])).toList(),
       ));
     });
     children.add(_schoolCard());
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
   }
+
+  /// A wider card for the pinned row at the top.
+  Widget _quickCard(String label, String icon) => SizedBox(
+        width: 128,
+        child: InkWell(
+          onTap: () => _open(label),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: T.navy,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: T.navy.withOpacity(0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(_icons[icon] ?? Icons.circle, size: 22, color: Colors.white),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Widget _schoolCard() {
     final inst = (_live['institute'] as Map?) ?? {};
