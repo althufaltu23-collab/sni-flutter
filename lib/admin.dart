@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'sent_items.dart';
 import 'suggestions.dart';
 import 'admin_receipts.dart';
 import 'api.dart';
@@ -32,6 +33,7 @@ class _AdminScreenState extends State<AdminScreen> {
     ['Fees', 'money', 'Collect fees, fee heads'],
     ['Fees Due', 'due', 'Who owes money, send WhatsApp or SMS'],
     ['Homework Inbox', 'inbox', 'Homework the students sent back'],
+    ['Sent Items', 'sent', 'What you published - remove a mistake'],
     ['Receipts', 'receipt', 'Print and share receipts'],
     ['Homework', 'hw', 'Publish homework'],
     ['Classwork', 'book', 'Publish classwork'],
@@ -66,7 +68,6 @@ class _AdminScreenState extends State<AdminScreen> {
     ['Payments', 'upi', 'Verify UPI payments'],
     ['Reports', 'report', 'Monthly reports'],
     ['ID Cards', 'id', 'Print ID cards'],
-    ['Admission', 'add', 'New admission form'],
     ['Promote', 'up', 'Promote to next class'],
     ['Backup', 'cloud', 'Backup and restore'],
     ['Notifications', 'notif', 'Send push to a class'],
@@ -408,11 +409,14 @@ class _AdminScreenState extends State<AdminScreen> {
                     child: const Text('No classes yet. Add one in Classes.',
                         style: TextStyle(fontSize: 12.5, color: T.dim)))
               else
-                ..._classes.take(6).map((c) {
-                  final n = _students.where((s) => '${s['cls']}' == c).length;
-                  final d = _students
-                      .where((s) => '${s['cls']}' == c)
-                      .fold<double>(0, (a, s) => a + _dueOf(s));
+                // Every class, not just the first six, and "All" counts the
+                // whole institute instead of matching nobody.
+                ..._classes.map((c) {
+                  final inCls = c == 'All'
+                      ? _students
+                      : _students.where((s) => '${s['cls']}' == c).toList();
+                  final n = inCls.length;
+                  final d = inCls.fold<double>(0, (a, s) => a + _dueOf(s));
                   return Container(
                     margin: const EdgeInsets.only(bottom: 9),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -571,6 +575,7 @@ class _AdminScreenState extends State<AdminScreen> {
       case 'quiz': return Icons.quiz_rounded;
       case 'suggest': return Icons.mark_email_unread_rounded;
       case 'summary': return Icons.insights_rounded;
+      case 'sent': return Icons.outbox_rounded;
       case 'person': return Icons.person_rounded;
       case 'check': return Icons.event_available_rounded;
       case 'money': return Icons.credit_card_rounded;
@@ -647,10 +652,6 @@ class _AdminScreenState extends State<AdminScreen> {
     // Admission must open the full form. It used to open the same four-field
     // dialog as Students, so a new admission only ever captured a name, a
     // class, a PIN and a fee.
-    if (name == 'Admission') {
-      _push(StudentFormScreen(db: _db, students: _students));
-      return;
-    }
     if (name == 'Attendance') {
       _push(MarkAttendanceScreen(students: _students, db: _db));
       return;
@@ -676,6 +677,7 @@ class _AdminScreenState extends State<AdminScreen> {
       return;
     }
     // This tile had no handler at all, so tapping it did nothing.
+    if (name == 'Sent Items') { _push(SentItemsScreen(db: _db)); return; }
     if (name == 'Homework Inbox') {
       _push(AdminHwSubsScreen(students: _students, db: _db));
       return;
@@ -806,10 +808,11 @@ class _AdminScreenState extends State<AdminScreen> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(children: [
             Container(
-              width: 42, height: 42,
+              width: 44, height: 44,
               decoration: BoxDecoration(
-                  color: col.withOpacity(0.16), shape: BoxShape.circle),
-              child: Icon(ic, size: 20, color: col),
+                  color: col.withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(13)),
+              child: Icon(ic, size: 21, color: col),
             ),
             const SizedBox(height: 6),
             Text(label,
