@@ -25,28 +25,37 @@ class GalleryUploadScreen extends StatefulWidget {
 
 class _GalleryUploadScreenState extends State<GalleryUploadScreen> {
   final _title = TextEditingController();
+  final _link = TextEditingController();
   String? _url;
+  // photo | video | link — the gallery takes all three, not just pictures.
+  String _kind = 'photo';
   bool _busy = false;
 
   @override
-  void dispose() { _title.dispose(); super.dispose(); }
+  void dispose() { _title.dispose(); _link.dispose(); super.dispose(); }
 
   Future<void> _pick() async {
     setState(() => _busy = true);
-    final u = await Upload.photo();
+    final u = _kind == 'video' ? await Upload.video() : await Upload.photo();
     if (!mounted) return;
     setState(() { _busy = false; if (u != null) _url = u; });
   }
 
   Future<void> _save() async {
-    if (_url == null) return;
+    final link = _link.text.trim();
+    if (_kind == 'link') {
+      if (link.isEmpty) return;
+    } else if (_url == null) {
+      return;
+    }
     setState(() => _busy = true);
     final data = Map<String, dynamic>.from(await Api.loadAll());
     final g = List<dynamic>.from((data['gallery'] as List?) ?? []);
     g.insert(0, {
       'id': 'G${DateTime.now().millisecondsSinceEpoch}',
       'title': _title.text.trim().isEmpty ? 'Album' : _title.text.trim(),
-      'img': _url,
+      'img': _kind == 'link' ? link : _url,
+      'type': _kind,
       'date': _today(),
     });
     data['gallery'] = g;
@@ -54,7 +63,7 @@ class _GalleryUploadScreenState extends State<GalleryUploadScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok ? 'Photo added to gallery' : 'Could not save'),
+        content: Text(ok ? 'Added to gallery' : 'Could not save'),
         behavior: SnackBarBehavior.floating));
     if (ok) Navigator.pop(context, true);
   }
@@ -68,23 +77,58 @@ class _GalleryUploadScreenState extends State<GalleryUploadScreen> {
             TextField(controller: _title,
                 decoration: const InputDecoration(labelText: 'Album title', border: OutlineInputBorder())),
             const SizedBox(height: 14),
-            if (_url != null)
-              ClipRRect(borderRadius: BorderRadius.circular(12),
-                  child: Image.network(_url!, height: 180, fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox(height: 180))),
-            const SizedBox(height: 12),
-            SizedBox(width: double.infinity, height: 46,
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : _pick,
-                icon: const Icon(Icons.photo_camera_rounded, size: 18),
-                label: Text(_url == null ? 'CHOOSE PHOTO' : 'CHOOSE ANOTHER'),
-                style: OutlinedButton.styleFrom(foregroundColor: T.navy,
-                    side: const BorderSide(color: Color(0xFFC7D2E0), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))))),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'photo', label: Text('Photo'), icon: Icon(Icons.image_rounded, size: 16)),
+                ButtonSegment(value: 'video', label: Text('Video'), icon: Icon(Icons.videocam_rounded, size: 16)),
+                ButtonSegment(value: 'link', label: Text('Link'), icon: Icon(Icons.link_rounded, size: 16)),
+              ],
+              selected: {_kind},
+              onSelectionChanged: (v) => setState(() {
+                _kind = v.first;
+                _url = null;
+                _link.clear();
+              }),
+            ),
+            const SizedBox(height: 14),
+            if (_kind == 'link')
+              TextField(controller: _link,
+                  decoration: const InputDecoration(
+                      labelText: 'Paste a link (YouTube, Drive, website)',
+                      border: OutlineInputBorder()))
+            else ...[
+              if (_url != null)
+                _kind == 'video'
+                    ? Container(
+                        height: 160,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8EEF6),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Center(
+                            child: Icon(Icons.play_circle_fill_rounded,
+                                size: 54, color: T.navy)))
+                    : ClipRRect(borderRadius: BorderRadius.circular(12),
+                        child: Image.network(_url!, height: 180, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const SizedBox(height: 180))),
+              const SizedBox(height: 12),
+              SizedBox(width: double.infinity, height: 46,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _pick,
+                  icon: Icon(_kind == 'video'
+                      ? Icons.videocam_rounded
+                      : Icons.photo_camera_rounded, size: 18),
+                  label: Text(_url == null
+                      ? (_kind == 'video' ? 'CHOOSE VIDEO' : 'CHOOSE PHOTO')
+                      : 'CHOOSE ANOTHER'),
+                  style: OutlinedButton.styleFrom(foregroundColor: T.navy,
+                      side: const BorderSide(color: Color(0xFFC7D2E0), width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))))),
+            ],
           ])),
         ]),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: (_busy || _url == null) ? null : _save,
+          onPressed: _busy ? null : _save,
           backgroundColor: T.navy, foregroundColor: Colors.white,
           icon: const Icon(Icons.cloud_upload_rounded),
           label: Text(_busy ? 'Working…' : 'Upload')),
