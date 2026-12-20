@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'store.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'services.dart';
@@ -399,6 +400,23 @@ class _NotifyScreenState extends State<NotifyScreen> {
       title: _title.text.trim(), body: _body.text.trim(),
       cls: _cls == 'all' ? null : _cls,
     );
+    // Keep a copy in the content document too, so a student can open
+    // Notifications later and read what was sent, not only the push banner.
+    try {
+      await Store.update('content', (data) {
+        final list = List<dynamic>.from((data['notifs'] as List?) ?? []);
+        final n = DateTime.now();
+        list.insert(0, {
+          'id': 'NT${n.millisecondsSinceEpoch}',
+          'title': _title.text.trim(),
+          'body': _body.text.trim(),
+          'cls': _cls,
+          'date':
+              '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}',
+        });
+        data['notifs'] = list.length > 200 ? list.sublist(0, 200) : list;
+      });
+    } catch (_) {}
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
