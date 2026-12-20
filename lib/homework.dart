@@ -120,7 +120,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                       title: 'Homework submitted',
                       body:
                           '${widget.student['name']} submitted "${m['title'] ?? ''}".',
-                      cls: 'ADMIN',
+                      to: _ownerOf(widget.student),
                     );
                   }
                   if (!mounted) return;
@@ -153,6 +153,13 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
       final c = '${x['cls'] ?? ''}';
       return c.isEmpty || c.toLowerCase() == 'all' || c == cls;
     }).toList();
+  }
+
+  /// The teacher who owns this student. Falls back to the main admin so a
+  /// record with no owner still reaches somebody.
+  static String _ownerOf(Map<String, dynamic> st) {
+    final o = '${st['owner'] ?? ''}'.trim();
+    return o.isEmpty ? 'ADM-1' : o;
   }
 
   @override
