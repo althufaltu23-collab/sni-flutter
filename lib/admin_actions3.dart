@@ -152,11 +152,23 @@ class _StudyUploadScreenState extends State<StudyUploadScreen> {
   @override
   void dispose() { _title.dispose(); _subj.dispose(); super.dispose(); }
 
+  // Several files can go up together now; the first one is kept as the
+  // record's main file and the rest ride along in 'files'.
+  final List<String> _extra = [];
+
   Future<void> _pick() async {
     setState(() => _busy = true);
-    final u = await Upload.anyFile();
+    final ups = await Upload.anyFiles();
     if (!mounted) return;
-    setState(() { _busy = false; if (u != null) _url = u; });
+    setState(() {
+      _busy = false;
+      if (ups.isNotEmpty) {
+        _url ??= ups.first;
+        for (final u in ups) {
+          if (u != _url && !_extra.contains(u)) _extra.add(u);
+        }
+      }
+    });
   }
 
   Future<void> _save() async {
@@ -171,6 +183,7 @@ class _StudyUploadScreenState extends State<StudyUploadScreen> {
       'cls': 'all',
       'date': _today(),
       if (_url != null) 'file': _url,
+      if (_extra.isNotEmpty) 'files': [if (_url != null) _url, ..._extra],
     });
     data['notes'] = n;
     final ok = await Services.save('content', data);
