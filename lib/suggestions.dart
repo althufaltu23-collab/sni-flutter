@@ -107,7 +107,10 @@ class _SuggestionBoxScreenState extends State<SuggestionBoxScreen> {
     if (!mounted) return;
     // Tell the office straight away instead of waiting for them to open
     // the screen and notice something new.
-    Notify.cls('ADMIN', 'New suggestion from ${_anon ? 'a parent' : _name.text.trim()}',
+    // Only the teacher who owns this student is told, never the other one.
+    final owner = '${widget.student?['owner'] ?? ''}'.trim();
+    final target = owner.isEmpty ? 'ADM-1' : owner;
+    Notify.cls(target, 'New suggestion from ${_anon ? 'a parent' : _name.text.trim()}',
         msg.length > 90 ? msg.substring(0, 90) : msg);
     _msg('Sent to the office');
   }
