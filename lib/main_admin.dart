@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:local_auth/local_auth.dart';
 import 'theme.dart';
 import 'push.dart';
 import 'admin.dart';
@@ -230,8 +231,10 @@ class _AdminLoginState extends State<AdminLogin> {
                       onPressed: () => setState(() => _hide = !_hide),
                     )),
                 const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
                   height: 56,
                   child: ElevatedButton(
                     onPressed: _busy ? null : _login,
@@ -250,6 +253,24 @@ class _AdminLoginState extends State<AdminLogin> {
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w800)),
                   ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      height: 56,
+                      width: 56,
+                      child: OutlinedButton(
+                        onPressed: _busy ? null : _fingerprint,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: Colors.white.withOpacity(0.45)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Icon(Icons.fingerprint,
+                            color: Colors.white, size: 26),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -258,4 +279,51 @@ class _AdminLoginState extends State<AdminLogin> {
       ),
     );
   }
+
+  /// Fingerprint sign-in for the office, the same way the student app does it.
+  Future<void> _fingerprint() async {
+    try {
+      final auth = LocalAuthentication();
+      final can = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+      if (!can) {
+        _snack('This phone has no fingerprint set up');
+        return;
+      }
+      final ok = await auth.authenticate(
+        localizedReason: 'Unlock Sri Narayana Institute Admin',
+        options: const AuthenticationOptions(stickyAuth: true, biometricOnly: false),
+      );
+      if (!ok || !mounted) return;
+      final saved = await Session.load() ?? await Session.loadBio();
+      if (saved == null) {
+        _snack('Turn on Biometric Login inside the app first');
+        return;
+      }
+      final db = await Api.loadAll();
+      final teachers = ((db['teachers'] as List?) ?? []);
+      Map<String, dynamic>? found;
+      for (final t in teachers) {
+        if (t is! Map) continue;
+        if ('${t['id'] ?? ''}'.trim().toUpperCase() != saved[0].toUpperCase()) continue;
+        final stored = '${t['pin'] ?? ''}'.trim();
+        final h = (stored.startsWith('p1') && stored.length == 19)
+            ? stored
+            : Api.hashPin(stored);
+        if (h == saved[1]) found = Map<String, dynamic>.from(t);
+        break;
+      }
+      if (!mounted) return;
+      if (found == null) {
+        _snack('Admin ID ya PIN badal gaya hai. PIN se login karein.');
+        return;
+      }
+      Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => AdminScreen(teacher: found!, db: db)));
+    } catch (_) {
+      _snack('Fingerprint is not available on this phone');
+    }
+  }
+
+  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
 }
