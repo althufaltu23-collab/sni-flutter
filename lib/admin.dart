@@ -562,6 +562,15 @@ class _AdminScreenState extends State<AdminScreen> {
 
   IconData _ic(String k) {
     switch (k) {
+      case 'bus': return Icons.directions_bus_rounded;
+      case 'due': return Icons.pending_actions_rounded;
+      case 'exam': return Icons.assignment_turned_in_rounded;
+      case 'health': return Icons.favorite_rounded;
+      case 'inbox': return Icons.inbox_rounded;
+      case 'library': return Icons.local_library_rounded;
+      case 'quiz': return Icons.quiz_rounded;
+      case 'suggest': return Icons.mark_email_unread_rounded;
+      case 'summary': return Icons.insights_rounded;
       case 'person': return Icons.person_rounded;
       case 'check': return Icons.event_available_rounded;
       case 'money': return Icons.credit_card_rounded;
