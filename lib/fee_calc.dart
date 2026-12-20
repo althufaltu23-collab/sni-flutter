@@ -29,13 +29,17 @@ class FeeCalc {
         return a + ((p['amt'] as num?)?.toDouble() ?? 0);
       });
 
-  /// Months from the joining month up to this month, both included.
+  /// The month billing starts. Everything before it is free - the institute
+  /// asked for a clean start in January rather than carrying old dues.
+  static final DateTime sessionStart = DateTime(2027, 1);
+
+  /// Months billed so far, counted from the session start, not from the day
+  /// the child joined. A student admitted in February still owes January.
   static int months(Map s) {
-    final j = DateTime.tryParse('${s['join'] ?? ''}');
-    if (j == null) return 1;
     final n = DateTime.now();
-    final m = (n.year - j.year) * 12 + (n.month - j.month) + 1;
-    return m < 1 ? 1 : m;
+    if (n.isBefore(sessionStart)) return 0;
+    final m = (n.year - sessionStart.year) * 12 + (n.month - sessionStart.month) + 1;
+    return m < 0 ? 0 : m;
   }
 
   static double billed(Map s) {
