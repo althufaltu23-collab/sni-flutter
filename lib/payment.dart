@@ -368,13 +368,33 @@ class _PaymentDoneScreenState extends State<PaymentDoneScreen> {
     });
 
     // Tell the office straight away, because they are the ones who confirm it.
+    // Push goes through the worker; the same note is also written into the
+    // content document, so the office sees it inside the app even when the
+    // push channel is unavailable.
+    final teacher = '${widget.student['owner'] ?? ''}'.trim();
+    final to = teacher.isEmpty ? 'ADM-1' : teacher;
     try {
       await Services.sendPush(
         title: 'New fee payment',
         body:
             '${widget.student['name'] ?? 'A student'} submitted ₹${widget.amount.toStringAsFixed(0)}. Open Payments to confirm.',
-        cls: 'ADMIN',
+        to: to,
       );
+    } catch (_) {}
+    try {
+      await Store.update('content', (data) {
+        final list = List<dynamic>.from((data['notifs'] as List?) ?? []);
+        list.insert(0, {
+          'id': 'NT${n.millisecondsSinceEpoch}',
+          'title': 'Fee payment to confirm',
+          'body':
+              '${widget.student['name'] ?? 'A student'} (${widget.student['id'] ?? ''}) submitted ₹${widget.amount.toStringAsFixed(0)}.',
+          'cls': 'ADMIN',
+          'to': to,
+          'date': today,
+        });
+        data['notifs'] = list.length > 200 ? list.sublist(0, 200) : list;
+      });
     } catch (_) {}
   }
 
