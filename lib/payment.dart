@@ -431,12 +431,13 @@ class _PaymentDoneScreenState extends State<PaymentDoneScreen> {
               Text('${widget.student['name']} · ${widget.student['id']}',
                   style: const TextStyle(fontSize: 12.5, color: T.dim)),
               const SizedBox(height: 10),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
-                    'Your receipt will appear once the institute confirms.',
+                    'This has been sent to your teacher for confirmation. '
+                    'Your receipt will appear in the app once they accept it.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: T.dim, height: 1.5)),
+                    style: const TextStyle(fontSize: 12, color: T.dim, height: 1.5)),
               ),
               const SizedBox(height: 34),
               SizedBox(
