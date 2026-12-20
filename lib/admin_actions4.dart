@@ -139,6 +139,25 @@ class _ClassesScreenState extends State<ClassesScreen> {
             margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: T.card,
             child: Row(children: [
               Expanded(child: Text(_c[i], style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: T.ink))),
+              IconButton(icon: const Icon(Icons.edit_outlined, size: 18, color: T.navy),
+                onPressed: () {
+                  // Renaming a class used to mean delete-and-retype, which
+                  // also stranded every student already in it.
+                  final e = TextEditingController(text: _c[i]);
+                  showDialog(context: context, builder: (_) => AlertDialog(
+                    title: const Text('Rename class'),
+                    content: TextField(controller: e,
+                        decoration: const InputDecoration(labelText: 'Class or batch name')),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                      TextButton(onPressed: () {
+                        if (e.text.trim().isEmpty) return;
+                        setState(() => _c[i] = e.text.trim());
+                        Navigator.pop(context); _save();
+                      }, child: const Text('Save')),
+                    ],
+                  ));
+                }),
               IconButton(icon: const Icon(Icons.delete_outline, size: 18, color: T.red),
                 onPressed: () { setState(() => _c.removeAt(i)); _save(); }),
             ])))),
