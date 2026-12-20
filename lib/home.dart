@@ -178,6 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _icons = <String, IconData>{
     'money': Icons.credit_card_rounded,
+    'suggest': Icons.mark_email_unread_rounded,
+    'theme': Icons.palette_rounded,
     'hw': Icons.edit_note_rounded,
     'att': Icons.event_available_rounded,
     'bell': Icons.campaign_rounded,
@@ -616,7 +618,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Row(
                         children: [
-                          _tab('Today', 'today', Icons.today_rounded),
                           _tab('All features', 'all', Icons.grid_view_rounded),
                         ],
                       ),
@@ -647,7 +648,7 @@ class _HomeScreenState extends State<HomeScreen> {
               else
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 24),
-                  child: _mode == 'today' ? _today(due) : _all(),
+                  child: _all(),
                 ),
             ],
           ),
