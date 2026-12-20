@@ -63,7 +63,13 @@ class Session {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_kBioId, id);
-      await p.setString(_kBioPin, Api.hashPin(pin));
+      // The student record stores the PIN already hashed. Hashing it a second
+      // time produced a value that never matched, which is why biometric
+      // turned itself off after the first logout.
+      final stored = pin.startsWith('p1') && pin.length == 19
+          ? pin
+          : Api.hashPin(pin);
+      await p.setString(_kBioPin, stored);
     } catch (_) {}
   }
 
