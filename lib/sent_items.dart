@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'store.dart';
+import 'notify.dart';
 import 'theme.dart';
 import 'ui.dart';
 
@@ -125,9 +126,12 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
       _msg('Could not delete — check the connection');
       return;
     }
+    final cls = '${m['cls'] ?? 'all'}';
+    Notify.cls(cls == 'all' ? null : cls, '${_bucket.label} removed',
+        'An item was withdrawn by the office.');
     await _reload();
     if (!mounted) return;
-    _msg('Deleted');
+    _msg('Deleted and students notified');
   }
 
   Future<void> _edit(Map m) async {
@@ -181,9 +185,14 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
       _msg('Could not save');
       return;
     }
+    // Every collection notifies the class it belongs to, so a change never
+    // lands silently.
+    final cls = '${m['cls'] ?? 'all'}';
+    Notify.cls(cls == 'all' ? null : cls, '${b.label} updated',
+        t.text.trim().isEmpty ? 'Updated by the office' : t.text.trim());
     await _reload();
     if (!mounted) return;
-    _msg('Saved');
+    _msg('Saved and students notified');
   }
 
   void _msg(String m) => ScaffoldMessenger.of(context)
