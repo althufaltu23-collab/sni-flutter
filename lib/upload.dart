@@ -98,4 +98,22 @@ class Upload {
       return null;
     }
   }
+
+  /// Pick and upload several files in one go, so the office does not have to
+  /// attach them one at a time. Returns the URLs that went up successfully.
+  static Future<List<String>> anyFiles() async {
+    final out = <String>[];
+    try {
+      final r = await FilePicker.platform.pickFiles(allowMultiple: true);
+      if (r == null) return out;
+      for (final f in r.files) {
+        final p = f.path;
+        if (p == null) continue;
+        if (_check(p) != null) continue;
+        final u = await Services.upload(p);
+        if (u != null && u.isNotEmpty) out.add(u);
+      }
+    } catch (_) {}
+    return out;
+  }
 }
