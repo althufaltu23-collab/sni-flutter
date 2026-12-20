@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'push.dart';
 import 'admin.dart';
 import 'api.dart';
 import 'session.dart';
 
 /// Separate admin app entry point.
 /// Built as its own APK so teachers and admins never see the student portal.
-void main() => runApp(const SniAdminApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The admin app never started push, so the office received nothing when a
+  // parent wrote in. Boot it and register this phone as ADMIN.
+  try {
+    await Push.boot();
+    await Push.bind('', 'ADMIN');
+  } catch (_) {}
+  runApp(const SniAdminApp());
+}
 
 class SniAdminApp extends StatelessWidget {
   const SniAdminApp({super.key});
