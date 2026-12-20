@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'theme.dart';
+import 'admit_card.dart';
 import 'suggestions.dart';
 import 'student_notifications.dart';
 import 'admin_actions5.dart';
@@ -160,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ['Timetable', 'table', 'amber'],
       ['Attendance', 'att', 'mint'],
       ['ID Card', 'id', 'violet'],
+      ['Admit Card', 'admit', 'rose'],
       ['Profile', 'user', 'slate'],
       ['Today Summary', 'summary', 'blue'],
       ['Health Records', 'health', 'rose'],
@@ -193,6 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'chat': Icons.chat_bubble_rounded,
     'doubt': Icons.help_outline_rounded,
     'id': Icons.badge_rounded,
+    'admit': Icons.assignment_ind_rounded,
     'cal': Icons.calendar_month_rounded,
     'pin': Icons.location_on_rounded,
     'summary': Icons.today_rounded,
@@ -289,6 +292,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'Profile':
       case 'ID Card':
         page = ProfileScreen(student: widget.student, db: widget.db);
+        break;
+      case 'Admit Card':
+        page = AdmitCardScreen(student: widget.student, db: widget.db);
         break;
       case 'Receipts':
         page = ReceiptScreen(student: widget.student, db: widget.db);
