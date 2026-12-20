@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'store.dart';
+import 'notify.dart';
 import 'theme.dart';
 import 'ui.dart';
 
@@ -104,6 +105,10 @@ class _SuggestionBoxScreenState extends State<SuggestionBoxScreen> {
     _text.clear();
     await _reload();
     if (!mounted) return;
+    // Tell the office straight away instead of waiting for them to open
+    // the screen and notice something new.
+    Notify.cls('ADMIN', 'New suggestion from ${_anon ? 'a parent' : _name.text.trim()}',
+        msg.length > 90 ? msg.substring(0, 90) : msg);
     _msg('Sent to the office');
   }
 
