@@ -106,13 +106,26 @@ class _AdminScreenState extends State<AdminScreen> {
     return list;
   }
   late Map<String, dynamic> _db = widget.db;
-  late List<Map<String, dynamic>> _students = ((widget.db['students'] as List?) ?? [])
-      .whereType<Map>()
-      .map((e) => Map<String, dynamic>.from(e))
-      // The demo record is kept for Play Store review but hidden from lists,
-      // counts and reports.
-      .where((e) => '${e['id']}' != 'SNI-DEMO')
-      .toList();
+  /// The main admin sees the whole institute. Every other teacher sees only
+  /// the students that belong to them, so one teacher never sees another's
+  /// children, their fees or their counts.
+  bool get _isMainAdmin => '${widget.teacher['id'] ?? ''}' == 'ADM-1';
+
+  List<Map<String, dynamic>> _visibleStudents(Map<String, dynamic> db) {
+    final all = ((db['students'] as List?) ?? [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        // The demo record is kept for Play Store review but hidden from lists,
+        // counts and reports.
+        .where((e) => '${e['id']}' != 'SNI-DEMO');
+    if (_isMainAdmin) return all.toList();
+    final me = '${widget.teacher['id'] ?? ''}';
+    return all
+        .where((e) => '${e['owner'] ?? ''}'.isEmpty || '${e['owner']}' == me)
+        .toList();
+  }
+
+  late List<Map<String, dynamic>> _students = _visibleStudents(widget.db);
 
   double _dueOf(Map<String, dynamic> s) => FeeCalc.due(s);
 
@@ -610,7 +623,7 @@ class _AdminScreenState extends State<AdminScreen> {
     if (!mounted) return;
     setState(() {
       _db = fresh;
-      _students = ((fresh['students'] as List?) ?? [])
+      _students = _visibleStudents(fresh)
           .whereType<Map>()
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
