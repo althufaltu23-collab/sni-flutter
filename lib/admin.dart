@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'suggestions.dart';
 import 'admin_receipts.dart';
 import 'api.dart';
 import 'today_summary.dart';
@@ -46,6 +47,7 @@ class _AdminScreenState extends State<AdminScreen> {
     ['Messages', 'chat', 'Send SMS and WhatsApp'],
     ['CCTV', 'camera', 'Camera links'],
     ['Health Records', 'health', 'Medical notes per student'],
+    ['Suggestion Box', 'suggest', 'Notes and complaints from parents'],
     ['Library', 'library', 'Issue and return books'],
     ['Online Exams', 'exam', 'Set exams students can take'],
     ['Transport', 'bus', 'Bus, route and stop per student'],
@@ -756,6 +758,7 @@ class _AdminScreenState extends State<AdminScreen> {
     if (name == 'Library') { _push(AdminLibraryScreen(db: _db, students: _students)); return; }
     if (name == 'Transport') { _push(AdminTransportScreen(db: _db, students: _students)); return; }
     if (name == 'Health Records') { _push(AdminHealthScreen(students: _students)); return; }
+    if (name == 'Suggestion Box') { _push(SuggestionBoxScreen(db: _db, canModerate: true)); return; }
     if (name == 'Online Exams') { _push(AdminOnlineExamScreen(db: _db)); return; }
     if (name == 'Syllabus') { _push(AdminSyllabusScreen(db: _db)); return; }
     if (name == 'Evaluated Sheets') { _push(AdminSheetsScreen(db: _db)); return; }
