@@ -159,7 +159,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
       backgroundColor: T.canvas,
       body: list.isEmpty
           ? U.empty(Icons.checklist_rounded, 'No Surveys',
-              'Surveys from the school will appear here.')
+              'Surveys from the institute will appear here.')
           : ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 96), children: [
               U.section('FROM THE SCHOOL'),
               ...list.map((sv) {
@@ -227,7 +227,7 @@ class _EventsScreenState extends State<EventsScreen> {
       appBar: U.header(context, 'Events'),
       backgroundColor: T.canvas,
       body: list.isEmpty
-          ? U.empty(Icons.event_rounded, 'No Events', 'School events will appear here.')
+          ? U.empty(Icons.event_rounded, 'No Events', 'Institute events will appear here.')
           : ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 96), children: [
               U.section('SCHOOL EVENTS'),
               ...list.map((e) {
