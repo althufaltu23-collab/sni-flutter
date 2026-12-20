@@ -379,7 +379,7 @@ class CctvScreen extends StatelessWidget {
       backgroundColor: T.canvas,
       body: list.isEmpty
           ? U.empty(Icons.videocam_off_rounded, 'Live view is not enabled',
-              'Your school has not turned on live camera viewing for parents. Please contact the school office if you have questions.')
+              'Your institute has not turned on live camera viewing for parents. Please contact the institute office if you have questions.')
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
               child: Column(
