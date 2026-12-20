@@ -1,0 +1,59 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, cricket-scorebook-pro ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Generate Android platform files
+        run: |
+          flutter create --org com.cricketscorebookpro --project-name cricket_scorebook_pro --platforms=android /tmp/skeleton
+          cp -r /tmp/skeleton/android ./android
+          sed -i 's/android:label="cricket_scorebook_pro"/android:label="Cricket Scorebook Pro"/g' android/app/src/main/AndroidManifest.xml
+          cat android/app/src/main/AndroidManifest.xml
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Analyze (non blocking)
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp build/app/outputs/flutter-apk/app-release.apk out/CricketScorebookPro.apk
+          ls -lh out
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CricketScorebookPro-apk
+          path: out/CricketScorebookPro.apk
+          if-no-files-found: error
+          retention-days: 30

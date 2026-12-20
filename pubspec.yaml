@@ -1,0 +1,24 @@
+name: cricket_scorebook_pro
+description: "Cricket Scorebook Pro - complete offline cricket scoring app for every format from 2v2 to 11v11."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  pdf: ^3.11.1
+  share_plus: ^10.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
