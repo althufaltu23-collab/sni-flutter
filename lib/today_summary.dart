@@ -4,7 +4,7 @@ import 'ui.dart';
 
 /// What happened today, in one place.
 ///
-/// The office gets a school-wide view: how many were marked present, what
+/// The office gets an institute-wide view: how many were marked present, what
 /// homework went out, what notices were posted. A student gets the same idea
 /// narrowed to their own class, so a parent opening the app sees the day at a
 /// glance instead of hunting through five screens.
@@ -55,7 +55,7 @@ class TodaySummaryScreen extends StatelessWidget {
     }).toList();
 
     final who = student == null
-        ? 'School-wide'
+        ? 'Institute-wide'
         : '${student!['name'] ?? ''} · $cls';
 
     return Scaffold(
