@@ -245,17 +245,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
+                    // Matched to the Login button height so the two sit level;
+                    // IconButton on its own shrank it to a small square.
+                    SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: Material(
                         color: Colors.white.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withOpacity(0.25)),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.fingerprint, color: Colors.white, size: 28),
-                        onPressed: _fingerprint,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: _fingerprint,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.28)),
+                            ),
+                            child: const Center(
+                              child: Icon(Icons.fingerprint,
+                                  color: Colors.white, size: 32),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
