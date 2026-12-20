@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'session.dart';
+import 'main_admin.dart';
 import 'theme.dart';
 import 'ui.dart';
 import 'services.dart';
@@ -804,7 +806,18 @@ class AdminLogoutScreen extends StatelessWidget {
       const Text('End this session?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: T.ink)),
       const SizedBox(height: 22),
       SizedBox(width: 180, height: 48, child: ElevatedButton(
-        onPressed: () => Navigator.of(c).pushNamedAndRemoveUntil('/', (r) => false),
+        // pushNamedAndRemoveUntil('/') had no such named route, so the screen
+        // just sat there and the office stayed logged in. Clear the saved
+        // session and restart at the login gate instead.
+        onPressed: () async {
+          await Session.clear();
+          await Session.disableBio();
+          if (!c.mounted) return;
+          Navigator.of(c).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const AdminGate()),
+            (r) => false,
+          );
+        },
         style: ElevatedButton.styleFrom(backgroundColor: T.red, foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
         child: const Text('LOGOUT'))),
@@ -865,7 +878,10 @@ class _AdminCalendarScreenState extends State<AdminCalendarScreen> {
                     TextButton(
                         onPressed: () async {
                           if (t.text.trim().isEmpty) return;
+                          // Without an id the delete could never match the
+                          // right row, so a holiday could not be removed.
                           setState(() => _h.add({
+                                'id': 'H${DateTime.now().millisecondsSinceEpoch}',
                                 'title': t.text.trim(),
                                 'date': dt.text.trim(),
                                 'type': kind,
