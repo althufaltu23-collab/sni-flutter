@@ -416,7 +416,7 @@ class AdminLanguageScreen extends StatefulWidget {
 }
 
 class _AdminLanguageScreenState extends State<AdminLanguageScreen> {
-  static const _langs = [['English', 'en'], ['हिन्दी', 'hi'], ['বাংলা', 'bn']];
+  static const _langs = [['English', 'en']];
   String get _sel => AppLang.code;
 
   @override
