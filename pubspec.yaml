@@ -14,6 +14,7 @@ dependencies:
   path_provider: ^2.1.4
   pdf: ^3.11.1
   share_plus: ^10.1.1
+  http: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +23,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon_512.png

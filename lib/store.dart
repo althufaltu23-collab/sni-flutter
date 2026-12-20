@@ -78,6 +78,8 @@ class AppState extends ChangeNotifier {
 
   String ownerName = '';
   String ownerPhone = '';
+  String clubCode = '';
+  int lastSyncAt = 0;
   ThemeMode themeMode = ThemeMode.dark;
   bool loaded = false;
 
@@ -250,6 +252,18 @@ class AppState extends ChangeNotifier {
   Future<void> setOwner({String? name, String? phone}) async {
     if (name != null) ownerName = name;
     if (phone != null) ownerPhone = phone;
+    notifyListeners();
+    _scheduleSave();
+  }
+
+  Future<void> setClubCode(String code) async {
+    clubCode = code;
+    notifyListeners();
+    _scheduleSave();
+  }
+
+  Future<void> markSynced() async {
+    lastSyncAt = DateTime.now().millisecondsSinceEpoch;
     notifyListeners();
     _scheduleSave();
   }
@@ -436,6 +450,8 @@ class AppState extends ChangeNotifier {
         }
         ownerName = (map['ownerName'] ?? '').toString();
         ownerPhone = (map['ownerPhone'] ?? '').toString();
+        clubCode = (map['clubCode'] ?? '').toString();
+        lastSyncAt = map['lastSyncAt'] is int ? map['lastSyncAt'] as int : 0;
         final tm = (map['themeMode'] ?? 'dark').toString();
         themeMode = tm == 'light'
             ? ThemeMode.light
@@ -458,6 +474,8 @@ class AppState extends ChangeNotifier {
         'tournaments': tournaments.map((e) => e.toJson()).toList(),
         'ownerName': ownerName,
         'ownerPhone': ownerPhone,
+        'clubCode': clubCode,
+        'lastSyncAt': lastSyncAt,
         'themeMode': themeMode == ThemeMode.light
             ? 'light'
             : themeMode == ThemeMode.system
@@ -488,6 +506,8 @@ class AppState extends ChangeNotifier {
       }
       ownerName = (map['ownerName'] ?? '').toString();
       ownerPhone = (map['ownerPhone'] ?? '').toString();
+      clubCode = (map['clubCode'] ?? '').toString();
+      lastSyncAt = map['lastSyncAt'] is int ? map['lastSyncAt'] as int : 0;
       await _saveNow();
       notifyListeners();
       return true;

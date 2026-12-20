@@ -270,6 +270,11 @@ class PlayerProfileScreen extends StatelessWidget {
               'MVP points': '${c.mvPoints}',
             }),
           ),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: 'Match by match',
+            child: _matchLog(state, playerId),
+          ),
           if (p.notes.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
             SectionCard(
@@ -280,6 +285,74 @@ class PlayerProfileScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _matchLog(AppState state, String pid) {
+    final matches = List<Match>.from(state.matches)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final rows = <Widget>[];
+    for (final m in matches) {
+      if (!m.teamAPlayers.contains(pid) && !m.teamBPlayers.contains(pid)) {
+        continue;
+      }
+      final parts = <String>[];
+      for (final inn in m.innings) {
+        final st = InningsStats.compute(inn, m.settings);
+        final bat = st.batters[pid];
+        if (bat != null && bat.batted) {
+          parts.add('${bat.runs}${bat.isOut ? '' : '*'} (${bat.balls})');
+        }
+        final bw = st.bowlers[pid];
+        if (bw != null && bw.bowled) {
+          parts.add('${bw.wickets}/${bw.runs}');
+        }
+      }
+      if (parts.isEmpty) continue;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      m.displayName,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      shortDate(m.createdAt),
+                      style: const TextStyle(fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                parts.join('  •  '),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (rows.isEmpty) {
+      return const Text(
+        'No match records yet',
+        style: TextStyle(fontSize: 12),
+      );
+    }
+    return Column(children: rows);
   }
 
   Widget _statsGrid(Map<String, String> data) {

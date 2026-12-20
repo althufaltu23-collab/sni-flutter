@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../main.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'cloud_screen.dart';
 import 'players_screen.dart';
 import 'teams_screen.dart';
 import 'tournaments_screen.dart';
@@ -168,6 +169,22 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const TournamentsScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.cloud_outlined),
+                  title: const Text('Club Leaderboard (online)'),
+                  subtitle: Text(
+                    state.clubCode.isEmpty
+                        ? 'Join a club to share scores'
+                        : 'Club: ${state.clubCode}',
+                    style: const TextStyle(fontSize: 11.5),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CloudScreen(),
                     ),
                   ),
                 ),

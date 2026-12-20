@@ -37,17 +37,14 @@ class HomeScreen extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: <Color>[AppColors.pitch, AppColors.pitchDark],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'assets/icon_512.png',
+                    width: 46,
+                    height: 46,
+                    fit: BoxFit.cover,
                   ),
-                  child: const Text('🏏', style: TextStyle(fontSize: 22)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

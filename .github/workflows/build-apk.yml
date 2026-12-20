@@ -32,7 +32,10 @@ jobs:
           flutter create --org com.cricketscorebookpro --project-name cricket_scorebook_pro --platforms=android /tmp/skeleton
           cp -r /tmp/skeleton/android ./android
           sed -i 's/android:label="cricket_scorebook_pro"/android:label="Cricket Scorebook Pro"/g' android/app/src/main/AndroidManifest.xml
-          cat android/app/src/main/AndroidManifest.xml
+          for dpi in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp assets/android_icons/ic_launcher_${dpi}.png android/app/src/main/res/mipmap-${dpi}/ic_launcher.png
+          done
+          ls -l android/app/src/main/res/mipmap-xxxhdpi/
 
       - name: Get packages
         run: flutter pub get
