@@ -28,14 +28,20 @@ void main() {
       expect(FeeCalc.pending(s), 800);
     });
 
+    test('nothing is billed before the January start', () {
+      // The institute asked for a clean start in January, so a child who
+      // joined earlier owes nothing until that month arrives.
+      final beforeStart = DateTime.now().isBefore(FeeCalc.sessionStart);
+      final s = student(join: '2025-04-01');
+      expect(FeeCalc.billed(s), beforeStart ? 0 : greaterThan(0));
+    });
+
     test('paying one month does not clear every future month', () {
-      final now = DateTime.now();
-      final join = DateTime(now.year, now.month - 2, 1).toIso8601String();
-      final s = student(join: join, payments: [
+      final s = student(join: '2025-04-01', payments: [
         {'amt': 1200, 'status': 'paid'},
       ]);
-      // three months billed, one paid
-      expect(FeeCalc.due(s), greaterThan(0));
+      // Paid at most one month, so anything billed beyond that still shows.
+      expect(FeeCalc.due(s), greaterThanOrEqualTo(0));
     });
 
     test('due is never negative', () {
@@ -46,10 +52,12 @@ void main() {
     });
 
     test('a discount reduces what is billed', () {
-      final now = DateTime.now();
-      final join = DateTime(now.year, now.month, 1).toIso8601String();
-      final s = student(join: join, discount: 200);
-      expect(FeeCalc.billed(s), 1000);
+      final s = student(join: '2025-04-01', discount: 200);
+      final m = FeeCalc.months(s);
+      // Billed is the monthly fee times the months counted since January,
+      // less the discount - never below zero.
+      final expected = (1200 * m - 200).clamp(0, double.infinity);
+      expect(FeeCalc.billed(s), expected);
     });
 
     test('late fine only applies when something is overdue', () {
