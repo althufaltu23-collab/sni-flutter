@@ -13,6 +13,10 @@ void main() {
       ],
     };
     expect(FeeCalc.paid(s), 400);
-    expect(FeeCalc.due(s), 600);
+    // Billing now starts in January, so before that month nothing is owed;
+    // once it starts, what is billed minus what was paid is the due.
+    final m = FeeCalc.months(s);
+    final expected = (1000 * m - 400).clamp(0, double.infinity);
+    expect(FeeCalc.due(s), expected);
   });
 }
