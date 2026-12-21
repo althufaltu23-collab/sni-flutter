@@ -78,12 +78,11 @@ jobs:
             adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_IMAGES
             adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_VIDEO
 
-            shot () { adb exec-out screencap -p > shots/$1.png; }
 
             echo "########## STUDENT ##########"
             adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
             sleep 22
-            shot s01_login
+            adb exec-out screencap -p > shots/s01_login.png
 
             # Student ID field, PIN field, Login button (Pixel 6, 1080x2400)
             adb shell input tap 534 1055
@@ -94,16 +93,16 @@ jobs:
             sleep 1
             adb shell input text "1234"
             sleep 1
-            shot s02_filled
+            adb exec-out screencap -p > shots/s02_filled.png
             adb shell input tap 442 1500
             sleep 25
-            shot s03_home
+            adb exec-out screencap -p > shots/s03_home.png
 
             echo "########## ADMIN ##########"
             adb shell am force-stop com.srinarayana.institute
             adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
             sleep 22
-            shot a01_login
+            adb exec-out screencap -p > shots/a01_login.png
             adb shell input tap 534 1055
             sleep 1
             adb shell input text "ADM-1"
@@ -112,24 +111,24 @@ jobs:
             sleep 1
             adb shell input text "2027"
             sleep 1
-            shot a02_filled
+            adb exec-out screencap -p > shots/a02_filled.png
             adb shell input tap 442 1500
             sleep 28
-            shot a03_home
+            adb exec-out screencap -p > shots/a03_home.png
 
             # scroll the admin home to see the tiles
             adb shell input swipe 540 1800 540 700 400
             sleep 3
-            shot a11_scroll
+            adb exec-out screencap -p > shots/a11_scroll.png
             adb shell input swipe 540 1800 540 700 400
             sleep 3
-            shot a12_scroll
+            adb exec-out screencap -p > shots/a12_scroll.png
             adb shell input swipe 540 1800 540 700 400
             sleep 3
-            shot a13_scroll
+            adb exec-out screencap -p > shots/a13_scroll.png
             adb shell input swipe 540 1800 540 700 400
             sleep 3
-            shot a14_scroll
+            adb exec-out screencap -p > shots/a14_scroll.png
 
             adb logcat -d > shots/logcat.txt
             ls -l shots
