@@ -1,0 +1,86 @@
+name: Emulator test
+
+# Boots a real Android emulator on the runner, installs both apps, launches
+# them, and uploads screenshots plus the log. This is the only way to see the
+# app actually running without a physical phone.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: stable
+          cache: true
+
+      - name: Build both APKs
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-release.apk student.apk
+          sed -i 's/applicationId = "com.srinarayana.institute"/applicationId = "com.srinarayana.institute.admin"/' android/app/build.gradle.kts
+          sed -i 's/android:label="[^"]*"/android:label="Sri Narayana Institute Admin"/' android/app/src/main/AndroidManifest.xml
+          flutter build apk --release --target-platform android-arm64 --target lib/main_admin.dart
+          cp build/app/outputs/flutter-apk/app-release.apk admin.apk
+          ls -l student.apk admin.apk
+
+      - name: Run the emulator and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set +e
+            mkdir -p shots
+            adb logcat -c
+            echo "=== install ==="
+            adb install -r student.apk
+            adb install -r admin.apk
+            echo "=== packages present ==="
+            adb shell pm list packages | grep srinarayana
+
+            echo "=== launch student ==="
+            adb shell am start -n com.srinarayana.institute/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > shots/01_student_login.png
+
+            echo "=== launch admin ==="
+            adb shell am start -n com.srinarayana.institute.admin/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > shots/02_admin_login.png
+
+            echo "=== log ==="
+            adb logcat -d > shots/logcat.txt
+
+            ls -l shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-shots
+          path: shots/
+          retention-days: 14
