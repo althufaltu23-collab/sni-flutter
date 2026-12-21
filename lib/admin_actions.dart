@@ -190,14 +190,28 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
       final id = '${s['id']}';
       final v = int.tryParse(_ctl(id).text.trim());
       if (v == null) continue;
-      marks.add({
+      // Saving the same test twice used to append a second record, so a
+      // student ended up with duplicate rows and the report counted both.
+      final test = _test.text.trim();
+      final subj = _subj.text.trim();
+      final idx = marks.indexWhere((m) =>
+          m is Map &&
+          '${m['sid']}' == id &&
+          '${m['test']}' == test &&
+          '${m['subj']}' == subj);
+      final row = {
         'sid': id,
-        'test': _test.text.trim(),
-        'subj': _subj.text.trim(),
+        'test': test,
+        'subj': subj,
         'score': v,
         'max': max,
         'date': today,
-      });
+      };
+      if (idx >= 0) {
+        marks[idx] = row;
+      } else {
+        marks.add(row);
+      }
     }
     v2['marks'] = marks;
     data['v2'] = v2;
