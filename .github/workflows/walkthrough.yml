@@ -85,16 +85,20 @@ jobs:
             adb exec-out screencap -p > shots/s01_login.png
 
             # Student ID field, PIN field, Login button (Pixel 6, 1080x2400)
-            adb shell input tap 534 1055
-            sleep 1
+            adb shell input tap 534 964
+            sleep 2
             adb shell input text "SNI-001"
             sleep 1
-            adb shell input tap 534 1320
+            adb shell input keyevent 4
             sleep 1
+            adb shell input tap 534 1158
+            sleep 2
             adb shell input text "1234"
             sleep 1
+            adb shell input keyevent 4
+            sleep 1
             adb exec-out screencap -p > shots/s02_filled.png
-            adb shell input tap 442 1500
+            adb shell input tap 450 1364
             sleep 25
             adb exec-out screencap -p > shots/s03_home.png
 
@@ -103,16 +107,20 @@ jobs:
             adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
             sleep 22
             adb exec-out screencap -p > shots/a01_login.png
-            adb shell input tap 534 1055
-            sleep 1
+            adb shell input tap 534 1038
+            sleep 2
             adb shell input text "ADM-1"
             sleep 1
-            adb shell input tap 534 1320
+            adb shell input keyevent 4
             sleep 1
+            adb shell input tap 534 1224
+            sleep 2
             adb shell input text "2027"
             sleep 1
+            adb shell input keyevent 4
+            sleep 1
             adb exec-out screencap -p > shots/a02_filled.png
-            adb shell input tap 442 1500
+            adb shell input tap 450 1446
             sleep 28
             adb exec-out screencap -p > shots/a03_home.png
 
