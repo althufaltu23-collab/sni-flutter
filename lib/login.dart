@@ -20,7 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (_id.text.trim().isEmpty || _pin.text.isEmpty) {
-      _msg('Student ID aur PIN dono bharein');
+      _msg('Please enter both the Student ID and the PIN');
       return;
     }
     setState(() => _busy = true);
@@ -34,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final list = (db['students'] as List?) ?? [];
     if (list.isEmpty) {
       final why = Api.lastError ?? Api.lastDetail ?? 'no response';
-      _msg('Server se data nahi aaya. Detail: $why');
+      _msg('Could not reach the server. Detail: $why');
       return;
     }
 
@@ -111,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final list = (db['students'] as List?) ?? [];
       if (list.isEmpty) {
         final why = Api.lastError ?? Api.lastDetail ?? 'no response';
-        _msg('Server se data nahi aaya. Detail: $why');
+        _msg('Could not reach the server. Detail: $why');
         return;
       }
       final s = Api.findStudentBySaved(db, saved[0], saved[1]);
@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // The saved copy no longer matches the PIN on record - most often
         // because the PIN was changed after biometric was turned on.
         await Session.disableBio();
-        _msg('PIN badal gaya hai. Ek baar PIN se login karke Biometric dobara on karein.');
+        _msg('The PIN has changed. Sign in with the PIN once, then turn on Biometric again.');
         return;
       }
       Navigator.of(context).pushReplacement(
