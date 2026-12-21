@@ -31,8 +31,10 @@ class LocViewScreen extends StatelessWidget {
     }
     return route.map((r) {
       final at = '${r['at'] ?? ''}'.replaceFirst('T', ' ').split('.').first;
-      final la = (r['lat'] as num?)?.toDouble() ?? 0;
-      final ln = (r['lng'] as num?)?.toDouble() ?? 0;
+      // The sender writes latitude/longitude; older points used lat/lng.
+      // Read both so old and new routes both draw.
+      final la = ((r['lat'] ?? r['latitude']) as num?)?.toDouble() ?? 0;
+      final ln = ((r['lng'] ?? r['longitude']) as num?)?.toDouble() ?? 0;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
