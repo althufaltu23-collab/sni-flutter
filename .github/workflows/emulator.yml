@@ -6,6 +6,9 @@ name: Emulator test
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.emulator-trigger'
 
 jobs:
   emulator:
