@@ -66,15 +66,30 @@ jobs:
             echo "=== packages present ==="
             adb shell pm list packages | grep srinarayana
 
+            echo "=== grant permissions up front so no dialog covers the screen ==="
+            for pkg in com.srinarayana.institute com.srinarayana.institute.admin; do
+              for perm in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
+                          CAMERA RECORD_AUDIO READ_MEDIA_IMAGES READ_MEDIA_VIDEO; do
+                adb shell pm grant $pkg android.permission.$perm 2>/dev/null || true
+              done
+              adb shell appops set $pkg ACTIVATE_VPN allow 2>/dev/null || true
+            done
+
             echo "=== launch student ==="
             adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
-            sleep 30
+            sleep 20
+            adb shell input keyevent KEYCODE_BACK 2>/dev/null || true
+            adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
+            sleep 25
             adb exec-out screencap -p > shots/01_student_login.png
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > shots/01_activity.txt
 
             echo "=== launch admin ==="
             adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
-            sleep 30
+            sleep 20
+            adb shell input keyevent KEYCODE_BACK 2>/dev/null || true
+            adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
+            sleep 25
             adb exec-out screencap -p > shots/02_admin_login.png
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > shots/02_activity.txt
 
