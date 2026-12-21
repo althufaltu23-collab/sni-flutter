@@ -68,7 +68,6 @@ jobs:
             adb shell pm grant com.srinarayana.institute android.permission.RECORD_AUDIO
             adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_IMAGES
             adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_VIDEO
-            adb shell appops set com.srinarayana.institute ACCESS_BACKGROUND_LOCATION allow
             adb shell pm grant com.srinarayana.institute.admin android.permission.POST_NOTIFICATIONS
             adb shell pm grant com.srinarayana.institute.admin android.permission.ACCESS_FINE_LOCATION
             adb shell pm grant com.srinarayana.institute.admin android.permission.ACCESS_COARSE_LOCATION
@@ -76,7 +75,6 @@ jobs:
             adb shell pm grant com.srinarayana.institute.admin android.permission.RECORD_AUDIO
             adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_IMAGES
             adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_VIDEO
-            adb shell appops set com.srinarayana.institute.admin ACCESS_BACKGROUND_LOCATION allow
 
             # ---------------- STUDENT ----------------
             adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
