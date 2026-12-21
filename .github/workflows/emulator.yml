@@ -67,14 +67,19 @@ jobs:
             adb shell pm list packages | grep srinarayana
 
             echo "=== launch student ==="
-            adb shell am start -n com.srinarayana.institute/.MainActivity
-            sleep 25
+            adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
+            sleep 30
             adb exec-out screencap -p > shots/01_student_login.png
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > shots/01_activity.txt
 
             echo "=== launch admin ==="
-            adb shell am start -n com.srinarayana.institute.admin/.MainActivity
-            sleep 25
+            adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
+            sleep 30
             adb exec-out screencap -p > shots/02_admin_login.png
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > shots/02_activity.txt
+
+            echo "=== any crash? ==="
+            adb logcat -d | grep -iE "srinarayana|FATAL EXCEPTION|AndroidRuntime" | tail -40 > shots/03_crash.txt
 
             echo "=== log ==="
             adb logcat -d > shots/logcat.txt
