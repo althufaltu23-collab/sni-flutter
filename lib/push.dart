@@ -113,7 +113,10 @@ class Push {
       if (cls.isNotEmpty) await p.setString('sni_bound_cls', cls);
       token ??= await FirebaseMessaging.instance.getToken();
       if (token == null) return;
-      await Services.registerPush(studentId: studentId, token: token!, cls: cls);
+      await Services.registerPush(
+          studentId: studentId.isEmpty ? '' : 'STU:$studentId',
+          token: token!,
+          cls: cls);
     } catch (_) {}
   }
 
