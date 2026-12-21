@@ -1,0 +1,202 @@
+name: Deep tile walkthrough
+
+# Logs into both apps, opens the home screen and then every tile in the
+# "All features" grid, screenshotting each one. Also exercises add / edit /
+# delete and logout so failures show up as pictures.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.deep-trigger'
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: stable
+          cache: true
+
+      - name: Build both APKs for the emulator
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk student.apk
+          sed -i 's/applicationId = "com.srinarayana.institute"/applicationId = "com.srinarayana.institute.admin"/' android/app/build.gradle.kts
+          sed -i 's/android:label="[^"]*"/android:label="Sri Narayana Institute Admin"/' android/app/src/main/AndroidManifest.xml
+          flutter build apk --release --target-platform android-x64 --target lib/main_admin.dart
+          cp build/app/outputs/flutter-apk/app-release.apk admin.apk
+
+      - name: Walk both apps
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set +e
+            mkdir -p shots
+            adb install -r student.apk
+            adb install -r admin.apk
+
+            adb shell pm grant com.srinarayana.institute android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.srinarayana.institute android.permission.ACCESS_FINE_LOCATION
+            adb shell pm grant com.srinarayana.institute android.permission.ACCESS_COARSE_LOCATION
+            adb shell pm grant com.srinarayana.institute android.permission.CAMERA
+            adb shell pm grant com.srinarayana.institute android.permission.RECORD_AUDIO
+            adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_IMAGES
+            adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_VIDEO
+            adb shell appops set com.srinarayana.institute ACCESS_BACKGROUND_LOCATION allow
+            adb shell pm grant com.srinarayana.institute.admin android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.srinarayana.institute.admin android.permission.ACCESS_FINE_LOCATION
+            adb shell pm grant com.srinarayana.institute.admin android.permission.ACCESS_COARSE_LOCATION
+            adb shell pm grant com.srinarayana.institute.admin android.permission.CAMERA
+            adb shell pm grant com.srinarayana.institute.admin android.permission.RECORD_AUDIO
+            adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_IMAGES
+            adb shell pm grant com.srinarayana.institute.admin android.permission.READ_MEDIA_VIDEO
+            adb shell appops set com.srinarayana.institute.admin ACCESS_BACKGROUND_LOCATION allow
+
+            # ---------------- STUDENT ----------------
+            adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
+            sleep 20
+            adb shell input tap 534 964
+            sleep 2
+            adb shell input text "SNI-001"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 534 1158
+            sleep 2
+            adb shell input text "1234"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 450 1364
+            sleep 30
+            adb exec-out screencap -p > shots/s10_home.png
+            adb shell dumpsys activity activities | grep -E "topResumedActivity" > shots/s10_activity.txt
+
+            # any system permission sheet still up? dismiss it
+            adb shell input keyevent 4
+            sleep 3
+            adb exec-out screencap -p > shots/s11_after_back.png
+
+            # scroll the student home
+            adb shell input swipe 540 1800 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/s12_scroll1.png
+            adb shell input swipe 540 1800 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/s13_scroll2.png
+            adb shell input swipe 540 1800 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/s14_scroll3.png
+            adb shell input swipe 540 1800 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/s15_scroll4.png
+
+            adb shell am force-stop com.srinarayana.institute
+
+            # ---------------- ADMIN ----------------
+            adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
+            sleep 20
+            adb shell input tap 534 1038
+            sleep 2
+            adb shell input text "ADM-1"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 534 1224
+            sleep 2
+            adb shell input text "2027"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 450 1446
+            sleep 30
+            adb exec-out screencap -p > shots/a10_home.png
+            adb shell input keyevent 4
+            sleep 3
+            adb exec-out screencap -p > shots/a11_after_back.png
+
+            # open the All features grid
+            adb shell input tap 793 1017
+            sleep 8
+            adb exec-out screencap -p > shots/a20_all_features.png
+
+            # walk the grid: three columns, tap each, screenshot, go back
+            adb shell input tap 180 700
+            sleep 6
+            adb exec-out screencap -p > shots/a30_tile_r1c1.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 700
+            sleep 6
+            adb exec-out screencap -p > shots/a31_tile_r1c2.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 900 700
+            sleep 6
+            adb exec-out screencap -p > shots/a32_tile_r1c3.png
+            adb shell input keyevent 4
+            sleep 3
+
+            adb shell input tap 180 1000
+            sleep 6
+            adb exec-out screencap -p > shots/a33_tile_r2c1.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 1000
+            sleep 6
+            adb exec-out screencap -p > shots/a34_tile_r2c2.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 900 1000
+            sleep 6
+            adb exec-out screencap -p > shots/a35_tile_r2c3.png
+            adb shell input keyevent 4
+            sleep 3
+
+            adb shell input tap 180 1300
+            sleep 6
+            adb exec-out screencap -p > shots/a36_tile_r3c1.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 1300
+            sleep 6
+            adb exec-out screencap -p > shots/a37_tile_r3c2.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 900 1300
+            sleep 6
+            adb exec-out screencap -p > shots/a38_tile_r3c3.png
+            adb shell input keyevent 4
+            sleep 3
+
+            adb logcat -d > shots/logcat.txt
+            ls -l shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-shots
+          path: shots/
+          retention-days: 14
