@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'store.dart';
 import 'student_notifications.dart';
 import 'sent_items.dart';
 import 'suggestions.dart';
@@ -133,8 +134,40 @@ class _AdminScreenState extends State<AdminScreen> {
 
   double get _totDue => _students.fold(0.0, (a, s) => a + _dueOf(s));
 
+  /// Saves the student records this admin can see, and leaves every other
+  /// record exactly as it was.
+  ///
+  /// This used to write `_students` straight back, but `_students` is the
+  /// FILTERED list. For a second teacher that meant the other 45 children were
+  /// deleted from the document on any save. The merge below keeps them.
   Future<void> _saveAll() async {
-    await Services.save('students', {'students': _students});
+    if (_isMainAdmin) {
+      await Services.save('students', {'students': _students});
+      return;
+    }
+    final ok = await Store.update('students', (d) {
+      final all = List<dynamic>.from((d['students'] as List?) ?? []);
+      final mine = {for (final s in _students) '${s['id']}': s};
+      for (var i = 0; i < all.length; i++) {
+        final x = all[i];
+        if (x is Map && mine.containsKey('${x['id']}')) {
+          all[i] = mine['${x['id']}']!;
+        }
+      }
+      // A record this teacher just created is not on the server yet.
+      for (final s in _students) {
+        final id = '${s['id']}';
+        final exists = all.any((x) => x is Map && '${x['id']}' == id);
+        if (!exists) all.add(s);
+      }
+      d['students'] = all;
+    });
+    if (!ok) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not save — check the connection'),
+          behavior: SnackBarBehavior.floating));
+    }
   }
 
   void _addStudent() {
@@ -163,7 +196,16 @@ class _AdminScreenState extends State<AdminScreen> {
           TextButton(
             onPressed: () {
               if (name.text.trim().isEmpty) return;
-              final n = _students.length + 1;
+              // A plain length+1 reuses an id after any delete. Find the
+              // highest number actually in use instead.
+              var maxN = 0;
+              for (final x in _students) {
+                final m = RegExp(r'SNI-(\d+)')
+                    .firstMatch('${x['id'] ?? ''}');
+                final v = int.tryParse(m?.group(1) ?? '') ?? 0;
+                if (v > maxN) maxN = v;
+              }
+              final n = maxN + 1;
               setState(() {
                 _students.add({
                   'id': 'SNI-${n.toString().padLeft(3, '0')}',
