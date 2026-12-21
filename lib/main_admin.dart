@@ -314,7 +314,7 @@ class _AdminLoginState extends State<AdminLogin> {
       }
       if (!mounted) return;
       if (found == null) {
-        _snack('Admin ID ya PIN badal gaya hai. PIN se login karein.');
+        _snack('The Admin ID or PIN has changed. Please sign in with the PIN.');
         return;
       }
       Navigator.of(context).pushReplacement(
