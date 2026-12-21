@@ -9,5 +9,8 @@ class Notify {
 
   /// One student only.
   static Future<void> student(String id, String title, String body) =>
-      Services.sendPush(title: title, body: body, to: id);
+      // Tokens are registered under STU:<id>, so the send must use the same
+      // key or the worker finds no device for that child.
+      Services.sendPush(
+          title: title, body: body, to: id.startsWith('STU:') ? id : 'STU:$id');
 }
