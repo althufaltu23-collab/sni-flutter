@@ -78,7 +78,7 @@ jobs:
           python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('firebase project:',d.get('project_info',{}).get('project_id'));[print('  package:',c.get('client_info',{}).get('android_client_info',{}).get('package_name')) for c in d.get('client',[])]"
 
       - name: Student APK
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Student AAB
         run: flutter build appbundle --release
@@ -96,7 +96,7 @@ jobs:
           grep -n 'applicationId' android/app/build.gradle.kts | head -3
 
       - name: Admin APK
-        run: flutter build apk --release --target lib/main_admin.dart
+        run: flutter build apk --release --target-platform android-arm64 --target lib/main_admin.dart
 
       - name: Admin AAB
         run: flutter build appbundle --release --target lib/main_admin.dart
