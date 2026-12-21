@@ -292,7 +292,53 @@ class FeesScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14)),
                   ),
                 ),
-              )
+              ),
+            // Paid through a QR code or by typing the UPI ID instead? This is
+            // the button that tells the office, so they can confirm it.
+            if (due > 0) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final yes = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Tell the office you paid?'),
+                        content: Text(
+                            'It will be sent to your teacher that you paid '
+                            '${money0(due)}. They will confirm it and your '
+                            'receipt will appear in the app.'),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: const Text('Cancel')),
+                          FilledButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: const Text('Send')),
+                        ],
+                      ),
+                    );
+                    if (yes != true || !context.mounted) return;
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => PaymentDoneScreen(
+                          student: student, amount: due),
+                    ));
+                  },
+                  icon: const Icon(Icons.check_circle_outline, size: 19),
+                  label: Text('I have paid — tell the office',
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: T.navy,
+                    side: BorderSide(color: T.navy.withOpacity(0.35), width: 1.4),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              ),
+            ]
             else
               U.card(
                 child: const Center(
