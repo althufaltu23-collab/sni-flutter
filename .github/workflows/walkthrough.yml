@@ -1,0 +1,130 @@
+name: Full emulator walkthrough
+
+# Boots a real Android emulator, installs both apps, logs in, walks the tiles
+# and screenshots each step. Every image is uploaded so the screens can be
+# inspected without a physical phone.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.walkthrough-trigger'
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: stable
+          cache: true
+
+      - name: Build both APKs for the emulator (x86_64)
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk student.apk
+          sed -i 's/applicationId = "com.srinarayana.institute"/applicationId = "com.srinarayana.institute.admin"/' android/app/build.gradle.kts
+          sed -i 's/android:label="[^"]*"/android:label="Sri Narayana Institute Admin"/' android/app/src/main/AndroidManifest.xml
+          flutter build apk --release --target-platform android-x64 --target lib/main_admin.dart
+          cp build/app/outputs/flutter-apk/app-release.apk admin.apk
+          ls -l student.apk admin.apk
+
+      - name: Walk both apps on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set +e
+            mkdir -p shots
+            adb logcat -c
+            adb install -r student.apk
+            adb install -r admin.apk
+
+            for pkg in com.srinarayana.institute com.srinarayana.institute.admin; do
+              adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS 2>/dev/null
+              adb shell pm grant $pkg android.permission.ACCESS_FINE_LOCATION 2>/dev/null
+              adb shell pm grant $pkg android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+              adb shell pm grant $pkg android.permission.CAMERA 2>/dev/null
+              adb shell pm grant $pkg android.permission.RECORD_AUDIO 2>/dev/null
+              adb shell pm grant $pkg android.permission.READ_MEDIA_IMAGES 2>/dev/null
+              adb shell pm grant $pkg android.permission.READ_MEDIA_VIDEO 2>/dev/null
+            done
+
+            shot () { adb exec-out screencap -p > shots/$1.png; }
+
+            echo "########## STUDENT ##########"
+            adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
+            sleep 22
+            shot s01_login
+
+            # Student ID field, PIN field, Login button (Pixel 6, 1080x2400)
+            adb shell input tap 534 1055
+            sleep 1
+            adb shell input text "SNI-001"
+            sleep 1
+            adb shell input tap 534 1320
+            sleep 1
+            adb shell input text "1234"
+            sleep 1
+            shot s02_filled
+            adb shell input tap 442 1500
+            sleep 25
+            shot s03_home
+
+            echo "########## ADMIN ##########"
+            adb shell am force-stop com.srinarayana.institute
+            adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
+            sleep 22
+            shot a01_login
+            adb shell input tap 534 1055
+            sleep 1
+            adb shell input text "ADM-1"
+            sleep 1
+            adb shell input tap 534 1320
+            sleep 1
+            adb shell input text "2027"
+            sleep 1
+            shot a02_filled
+            adb shell input tap 442 1500
+            sleep 28
+            shot a03_home
+
+            # scroll the admin home to see the tiles
+            for i in 1 2 3 4; do
+              adb shell input swipe 540 1800 540 700 400
+              sleep 3
+              shot a1${i}_scroll
+            done
+
+            adb logcat -d > shots/logcat.txt
+            ls -l shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walkthrough-shots
+          path: shots/
+          retention-days: 14
