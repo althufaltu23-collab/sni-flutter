@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'upload.dart';
 import 'api.dart';
 import 'fee_calc.dart';
 import 'ui.dart';
@@ -20,6 +21,9 @@ class _PublishHomeworkScreenState extends State<PublishHomeworkScreen> {
   final _subj = TextEditingController(text: 'Maths');
   String _cls = 'all';
   bool _saving = false;
+  // Homework could not carry a file at all before, even though the student
+  // screen already knew how to open one.
+  final List<String> _files = [];
 
   @override
   void dispose() {
@@ -44,6 +48,8 @@ class _PublishHomeworkScreenState extends State<PublishHomeworkScreen> {
       'cls': _cls,
       'date': today,
       'due': today,
+      if (_files.isNotEmpty) 'file': _files.first,
+      if (_files.isNotEmpty) 'files': _files,
     });
     v2['homework'] = hw;
     data['v2'] = v2;
@@ -98,6 +104,45 @@ class _PublishHomeworkScreenState extends State<PublishHomeworkScreen> {
                   ],
                   onChanged: (v) => setState(() => _cls = v ?? 'all'),
                 ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: OutlinedButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () async {
+                            final ups = await Upload.anyFiles();
+                            if (!mounted || ups.isEmpty) return;
+                            setState(() => _files.addAll(ups));
+                          },
+                    icon: const Icon(Icons.attach_file_rounded, size: 18),
+                    label: Text(_files.isEmpty
+                        ? 'Attach PDF or any file'
+                        : 'Attached (${_files.length}) — add more'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: T.navy,
+                      side: BorderSide(color: T.navy.withOpacity(0.3)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+                if (_files.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Wrap(
+                      spacing: 6,
+                      children: _files
+                          .map((f) => Chip(
+                                label: Text(f.split('/').last,
+                                    style: const TextStyle(fontSize: 10.5)),
+                                onDeleted: () =>
+                                    setState(() => _files.remove(f)),
+                              ))
+                          .toList(),
+                    ),
+                  ),
               ],
             ),
           ),
