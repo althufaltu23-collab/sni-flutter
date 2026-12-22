@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'push.dart';
+import 'services.dart';
 import 'theme.dart';
 import 'theme_live.dart';
 import 'login.dart';
@@ -26,6 +28,9 @@ Future<void> main() async {
     // Register the device as a guest right away so a phone that is not logged
     // in still receives institute-wide notices.
     await Push.boot();
+    // Send anything the outbox kept while the server was refusing writes.
+    Services.flushOutbox();
+    Timer.periodic(const Duration(minutes: 3), (_) => Services.flushOutbox());
   } catch (_) {}
 }
 
