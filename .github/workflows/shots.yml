@@ -1,0 +1,136 @@
+name: Student tile screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.shot-trigger'
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: stable
+          cache: true
+      - name: Build
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set +e
+            mkdir -p shots
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
+            adb shell pm grant com.srinarayana.institute android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.srinarayana.institute android.permission.ACCESS_FINE_LOCATION
+            adb shell pm grant com.srinarayana.institute android.permission.ACCESS_COARSE_LOCATION
+            adb shell pm grant com.srinarayana.institute android.permission.CAMERA
+            adb shell pm grant com.srinarayana.institute android.permission.RECORD_AUDIO
+            adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_IMAGES
+            adb shell pm grant com.srinarayana.institute android.permission.READ_MEDIA_VIDEO
+            adb shell am start -W -n com.srinarayana.institute/com.srinarayana.institute.MainActivity
+            sleep 20
+            adb shell input tap 534 964
+            sleep 2
+            adb shell input text "SNI-001"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 534 1158
+            sleep 2
+            adb shell input text "1234"
+            adb shell input keyevent 4
+            sleep 1
+            adb shell input tap 450 1364
+            sleep 30
+            adb shell input keyevent 4
+            sleep 4
+            adb exec-out screencap -p > shots/t_home.png
+            adb shell input tap 197 1198
+            sleep 7
+            adb exec-out screencap -p > shots/t_fees.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 554 1198
+            sleep 7
+            adb exec-out screencap -p > shots/t_homework.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 900 1198
+            sleep 7
+            adb exec-out screencap -p > shots/t_attendance.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 188 1586
+            sleep 7
+            adb exec-out screencap -p > shots/t_notes.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 1586
+            sleep 7
+            adb exec-out screencap -p > shots/t_homework2.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 892 1586
+            sleep 7
+            adb exec-out screencap -p > shots/t_quiz.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 188 1852
+            sleep 7
+            adb exec-out screencap -p > shots/t_syllabus.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 1852
+            sleep 7
+            adb exec-out screencap -p > shots/t_classwork.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 892 1852
+            sleep 7
+            adb exec-out screencap -p > shots/t_studycenter.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 188 2117
+            sleep 7
+            adb exec-out screencap -p > shots/t_evalsheets.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 540 2117
+            sleep 7
+            adb exec-out screencap -p > shots/t_liveclasses.png
+            adb shell input keyevent 4
+            sleep 3
+            adb shell input tap 892 2117
+            sleep 7
+            adb exec-out screencap -p > shots/t_onlineexams.png
+            adb shell input keyevent 4
+            sleep 3
+            adb logcat -d > shots/logcat.txt
+            ls -l shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tile-shots
+          path: shots/
+          retention-days: 14
