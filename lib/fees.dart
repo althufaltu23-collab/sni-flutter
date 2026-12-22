@@ -34,7 +34,16 @@ class FeesScreen extends StatelessWidget {
     final now = DateTime.now();
     final rows = <Map<String, dynamic>>[];
     var covered = paid;
-    var m = DateTime(join.year, join.month);
+    // Billing starts at the session start, so a student who joined earlier
+    // must not see the months before it as dues. That is what made the screen
+    // say "Total Due Rs 0" and list three months at Rs 1200 each at the same
+    // time.
+    var start = DateTime(join.year, join.month);
+    final ss = FeeCalc.sessionStart;
+    if (start.isBefore(DateTime(ss.year, ss.month))) {
+      start = DateTime(ss.year, ss.month);
+    }
+    var m = start;
     while (!m.isAfter(DateTime(now.year, now.month))) {
       final need = mfee;
       final cleared = covered >= need - 0.01;
