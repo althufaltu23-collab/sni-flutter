@@ -62,9 +62,8 @@ jobs:
             sleep 1
             adb shell input tap 450 1446
             sleep 30
-            adb shell input keyevent 4
-            sleep 4
             adb exec-out screencap -p > shots/a0_home.png
+            adb shell dumpsys activity activities | grep topResumedActivity > shots/a0_activity.txt
             adb shell input tap 197 1198
             sleep 7
             adb exec-out screencap -p > shots/a_newadm.png
