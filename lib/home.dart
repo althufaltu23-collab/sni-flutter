@@ -111,7 +111,13 @@ class _HomeScreenState extends State<HomeScreen> {
   String get _cls => '${widget.student['cls'] ?? ''}';
   String get _roll {
     final r = '${widget.student['roll'] ?? ''}'.trim();
-    return r.isEmpty ? 'Roll not set' : 'Roll $r';
+    return r.isEmpty ? '' : 'Roll $r';
+  }
+
+  /// "Class 8 ICSE · Roll 14", or just "Class 8 ICSE" when there is no roll.
+  String get _clsLine {
+    final r = _roll;
+    return r.isEmpty ? 'Class $_cls' : 'Class $_cls · $r';
   }
   String get _photo => '${widget.student['photo'] ?? ''}';
 
@@ -515,7 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   fontSize: 16.5,
                                   fontWeight: FontWeight.w800)),
                           const SizedBox(height: 3),
-                          Text('Class $_cls · $_roll',
+                          Text(_clsLine,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
