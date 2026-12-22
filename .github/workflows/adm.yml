@@ -69,42 +69,44 @@ jobs:
             sleep 15
             adb exec-out screencap -p > shots/a0_home.png
             adb shell dumpsys activity activities | grep topResumedActivity > shots/a0_activity.txt
-            adb shell input tap 197 1198
-            sleep 7
-            adb exec-out screencap -p > shots/a_newadm.png
-            adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 554 1198
-            sleep 7
-            adb exec-out screencap -p > shots/a_attend.png
-            adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 900 1198
-            sleep 7
-            adb exec-out screencap -p > shots/a_collect.png
-            adb shell input keyevent 4
-            sleep 3
-            adb exec-out screencap -p > shots/a9_after.png
-            adb shell input tap 540 700
+            adb shell input tap 198 1528
             sleep 8
-            adb exec-out screencap -p > shots/a_all_tap.png
+            adb exec-out screencap -p > shots/b_newadm.png
             adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 540 700
-            sleep 7
-            adb exec-out screencap -p > shots/a_all.png
+            sleep 4
+            adb shell input tap 441 1528
+            sleep 8
+            adb exec-out screencap -p > shots/b_attend.png
             adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 540 1000
-            sleep 7
-            adb exec-out screencap -p > shots/a_10icse.png
+            sleep 4
+            adb shell input tap 682 1528
+            sleep 8
+            adb exec-out screencap -p > shots/b_collect.png
             adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 540 1300
-            sleep 7
-            adb exec-out screencap -p > shots/a_10wb.png
+            sleep 4
+            adb shell input tap 923 1528
+            sleep 8
+            adb exec-out screencap -p > shots/b_notice.png
             adb shell input keyevent 4
-            sleep 3
+            sleep 4
+            adb shell input tap 340 1259
+            sleep 10
+            adb exec-out screencap -p > shots/b_students.png
+            adb shell input keyevent 4
+            sleep 4
+            adb shell input tap 554 1259
+            sleep 10
+            adb exec-out screencap -p > shots/b_fees.png
+            adb shell input keyevent 4
+            sleep 4
+            adb shell input tap 793 1259
+            sleep 10
+            adb exec-out screencap -p > shots/b_allfeatures.png
+            adb shell input keyevent 4
+            sleep 4
+            adb shell input tap 534 2008
+            sleep 10
+            adb exec-out screencap -p > shots/b_classall.png
             adb logcat -d > shots/logcat.txt
             ls -l shots
       - uses: actions/upload-artifact@v4
