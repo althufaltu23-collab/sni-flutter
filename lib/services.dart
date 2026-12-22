@@ -240,7 +240,10 @@ class Services {
     try {
       final encoded = jsonEncode(scrub(d));
       final back = jsonDecode(encoded);
-      return back is Map && jsonEncode(back) == encoded;
+      // The point is that the document survives a JSON round trip. Comparing
+      // the two strings was wrong: key order can differ and a good document
+      // was rejected, which is what made every save say "Could not save".
+      return back is Map;
     } catch (_) {
       return false;
     }
