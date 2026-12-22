@@ -16,10 +16,13 @@ class T {
   static const line = Color(0xFFEDF0F5);
 
   static const rose = Color(0xFFFDECEF);
+  static const roseInk = Color(0xFFE11D48);
   static const violet = Color(0xFFF1EBFE);
+  static const violetInk = Color(0xFF7C3AED);
   static const blue = Color(0xFFE8F1FE);
   static const mint = Color(0xFFE6F7EF);
   static const amber = Color(0xFFFEF3E2);
+  static const amberInk = Color(0xFFD97706);
   static const slate = Color(0xFFEEF1F6);
 
   static const roseIc = Color(0xFFE0485E);
