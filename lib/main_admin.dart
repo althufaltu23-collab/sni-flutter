@@ -257,17 +257,18 @@ class _AdminLoginState extends State<AdminLogin> {
                     ),
                     const SizedBox(width: 10),
                     SizedBox(
-                      height: 56,
-                      width: 56,
+                      height: 64,
+                      width: 64,
                       child: OutlinedButton(
                         onPressed: _busy ? null : _fingerprint,
                         style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
                           side: BorderSide(color: Colors.white.withOpacity(0.45)),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                              borderRadius: BorderRadius.circular(16)),
                         ),
                         child: const Icon(Icons.fingerprint,
-                            color: Colors.white, size: 26),
+                            color: Colors.white, size: 34),
                       ),
                     ),
                   ],
