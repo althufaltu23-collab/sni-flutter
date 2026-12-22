@@ -25,6 +25,24 @@ class FeesScreen extends StatelessWidget {
 
   /// Every month from joining up to now, each marked paid or still due.
   /// A student can see exactly which month is cleared and which is not.
+
+  /// The UPI id this student should pay to: their own teacher's, and the
+  /// institute one only when that teacher has not set anything.
+  String _upiForStudent() {
+    final inst = (db['institute'] as Map?) ?? {};
+    final fallback = '${inst['upi'] ?? ''}'.trim();
+    final owner = '${student['owner'] ?? ''}'.trim();
+    if (owner.isNotEmpty) {
+      for (final t in ((db['teachers'] as List?) ?? [])) {
+        if (t is Map && '${t['id']}' == owner) {
+          final mine = '${t['upi'] ?? ''}'.trim();
+          if (mine.isNotEmpty) return mine;
+        }
+      }
+    }
+    return fallback;
+  }
+
   List<Map<String, dynamic>> get _months {
     final join = DateTime.tryParse('${student['join'] ?? ''}');
     if (join == null) return [];
@@ -286,7 +304,7 @@ class FeesScreen extends StatelessWidget {
                       builder: (_) => PaymentScreen(
                         student: student,
                         amount: due,
-                        vpa: '${((db['institute'] as Map?) ?? {})['upi'] ?? 'srinarayana@upi'}',
+                        vpa: _upiForStudent(),
                         payeeName: '${((db['institute'] as Map?) ?? {})['name'] ?? 'Sri Narayana Institute'}',
                       ),
                     ));
