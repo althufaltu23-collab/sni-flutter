@@ -148,6 +148,16 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 3));
     await login(tester, 'ADM-1', '2027');
 
+    // The full tile grid sits behind the "All features" tab.
+    final all = find.text('All features');
+    if (all.evaluate().isNotEmpty) {
+      await tester.tap(all.first, warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+    }
+    // ignore: avoid_print
+    print('ADMIN grid open: ${find.text('Students').evaluate().isNotEmpty}');
+
     final report = <String>[];
     for (final t in adminTiles) {
       report.add(await visit(tester, t));
