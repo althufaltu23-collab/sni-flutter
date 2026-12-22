@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 import 'theme.dart';
 import 'push.dart';
+import 'services.dart';
 import 'admin.dart';
 import 'api.dart';
 import 'session.dart';
@@ -14,6 +16,9 @@ Future<void> main() async {
   // parent wrote in. Boot it and register this phone as ADMIN.
   try {
     await Push.boot();
+    // Send anything the outbox kept while the server was refusing writes.
+    Services.flushOutbox();
+    Timer.periodic(const Duration(minutes: 3), (_) => Services.flushOutbox());
     await Push.bind('', 'ADMIN');
   } catch (_) {}
   runApp(const SniAdminApp());
