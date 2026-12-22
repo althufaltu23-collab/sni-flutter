@@ -32,6 +32,12 @@ class _Bucket {
 }
 
 const _buckets = <_Bucket>[
+  _Bucket('Classes', 'classes', false, 'name', ''),
+  _Bucket('Staff', 'teachers', false, 'name', 'subj'),
+  _Bucket('Students', 'students', false, 'name', 'cls'),
+  _Bucket('Timetable', 'tt', false, 'title', 'cls'),
+  _Bucket('Discounts', 'disc', true, 'sid', 'amt'),
+  _Bucket('Homework Submissions', 'hwSub', true, 'sid', 'title'),
   _Bucket('Notices', 'notices', false, 'title', 'body'),
   _Bucket('Homework', 'homework', true, 'title', 'subj'),
   _Bucket('Classwork', 'classwork', true, 'title', 'body'),
