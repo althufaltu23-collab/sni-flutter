@@ -1,3 +1,7 @@
+import 'backup.dart';
+import 'package:file_picker/file_picker.dart';
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'theme_live.dart';
@@ -322,6 +326,80 @@ class _BackupScreen2State extends State<BackupScreen2> {
   String _state = 'Not checked';
   bool _busy = false;
 
+  /// Downloads the whole database as one JSON file, so the office always has
+  /// a copy it can keep outside the app.
+  Future<void> _download() async {
+    setState(() { _busy = true; });
+    try {
+      final all = await Api.loadAll();
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .substring(0, 10);
+      final name = 'SNI-Backup-$stamp.json';
+      final path = await Backup.saveJson(name, jsonEncode(all));
+      if (!mounted) return;
+      setState(() { _busy = false; });
+      if (path == null) {
+        _msg('Could not write the file');
+        return;
+      }
+      await Backup.share(path, name);
+      if (!mounted) return;
+      _msg('Backup saved as $name');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _busy = false; });
+      _msg('Could not make the backup');
+    }
+  }
+
+  /// Picks a JSON file the office saved earlier and puts the data back.
+  Future<void> _upload() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    final f = picked?.files.single;
+    if (f == null) return;
+    String? text;
+    if (f.bytes != null) {
+      text = utf8.decode(f.bytes!);
+    } else if (f.path != null) {
+      text = await File(f.path!).readAsString();
+    }
+    if (text == null || text.trim().isEmpty) {
+      _msg('That file was empty');
+      return;
+    }
+    Map<String, dynamic> data;
+    try {
+      final j = jsonDecode(text);
+      if (j is! Map) {
+        _msg('That is not a backup file');
+        return;
+      }
+      data = Map<String, dynamic>.from(j);
+    } catch (_) {
+      _msg('That file is damaged');
+      return;
+    }
+
+    setState(() { _busy = true; });
+    var ok = true;
+    for (final key in data.keys) {
+      final v = data[key];
+      if (v is Map) {
+        ok = await Services.save(key, Map<String, dynamic>.from(v)) && ok;
+      }
+    }
+    if (!mounted) return;
+    setState(() { _busy = false; });
+    _msg(ok ? 'Backup restored' : 'Partly restored - check the connection');
+  }
+
+  void _msg(String t) => ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(t), behavior: SnackBarBehavior.floating));
+
   Future<void> _check() async {
     setState(() { _busy = true; _state = 'Checking…'; });
     final ok = await Services.workerAlive();
@@ -356,6 +434,24 @@ class _BackupScreen2State extends State<BackupScreen2> {
                     side: const BorderSide(color: Color(0xFFC7D2E0), width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 child: Text(_busy ? 'CHECKING…' : 'CHECK SERVER'))),
+            const SizedBox(height: 10),
+            SizedBox(width: double.infinity, height: 46,
+              child: ElevatedButton.icon(
+                onPressed: _busy ? null : _download,
+                icon: const Icon(Icons.download_rounded, size: 18),
+                label: const Text('DOWNLOAD BACKUP (JSON)'),
+                style: ElevatedButton.styleFrom(backgroundColor: T.navy,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))))),
+            const SizedBox(height: 10),
+            SizedBox(width: double.infinity, height: 46,
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : _upload,
+                icon: const Icon(Icons.upload_rounded, size: 18),
+                label: const Text('RESTORE FROM JSON'),
+                style: OutlinedButton.styleFrom(foregroundColor: T.navy,
+                    side: const BorderSide(color: Color(0xFFC7D2E0), width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))))),
           ])),
         ]),
       );
