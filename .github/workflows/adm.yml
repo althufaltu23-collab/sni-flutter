@@ -49,7 +49,10 @@ jobs:
             adb shell pm grant com.srinarayana.institute.admin android.permission.CAMERA
             adb shell pm grant com.srinarayana.institute.admin android.permission.RECORD_AUDIO
             adb shell am start -W -n com.srinarayana.institute.admin/com.srinarayana.institute.MainActivity
-            sleep 20
+            sleep 8
+            adb exec-out screencap -p > shots/a00_launch.png
+            adb shell dumpsys activity activities | grep topResumedActivity > shots/a00_act.txt
+            sleep 14
             adb shell input tap 534 1038
             sleep 2
             adb shell input text "ADM-1"
@@ -61,7 +64,9 @@ jobs:
             adb shell input keyevent 4
             sleep 1
             adb shell input tap 450 1446
-            sleep 30
+            sleep 20
+            adb exec-out screencap -p > shots/a01_after_login.png
+            sleep 15
             adb exec-out screencap -p > shots/a0_home.png
             adb shell dumpsys activity activities | grep topResumedActivity > shots/a0_activity.txt
             adb shell input tap 197 1198
