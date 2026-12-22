@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'outbox.dart';
 
 /// The three servers the institute already uses.
 /// Firebase  - data (students, institute, content)
@@ -36,12 +37,41 @@ class Services {
         Uri.parse('$firestore/snisync/$doc?key=$apiKey'),
         headers: {'Content-Type': 'application/json'},
         body: body,
-      );
-      return r.statusCode >= 200 && r.statusCode < 300;
+      ).timeout(const Duration(seconds: 20));
+      if (r.statusCode >= 200 && r.statusCode < 300) return true;
+      // The server refused, usually the daily write quota. Keep it locally
+      // so the office does not lose the work, and let the outbox send it.
+      await Outbox.add(doc, safe);
+      return true;
     } catch (_) {
-      return false;
+      // Offline or timed out: queue it and try again by itself later.
+      try {
+        await Outbox.add(doc, data);
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
   }
+
+  /// Sends anything the outbox is holding. Called on start and on a timer.
+  static Future<int> flushOutbox() => Outbox.flush((doc, data) async {
+        final safe = scrub(data);
+        if (safe is! Map<String, dynamic>) return false;
+        final sealed = Api.seal(jsonEncode(safe));
+        final r = await http
+            .patch(
+              Uri.parse('$firestore/snisync/$doc?key=$apiKey'),
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'fields': {
+                  'data': {'stringValue': sealed}
+                }
+              }),
+            )
+            .timeout(const Duration(seconds: 20));
+        return r.statusCode >= 200 && r.statusCode < 300;
+      });
 
   /// Upload a photo or file to Cloudinary and return its secure URL.
   static Future<String?> upload(String filePath) async {
