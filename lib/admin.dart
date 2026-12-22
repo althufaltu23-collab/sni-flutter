@@ -435,13 +435,13 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _quick('New Admission', Icons.person_add_alt_1_rounded, T.violet,
+                    _quick('New Admission', Icons.person_add_alt_1_rounded, T.violetInk,
                         () => _addStudent()),
                     _quick('Attendance', Icons.fact_check_rounded, T.green,
                         () => _featureTap('Attendance')),
-                    _quick('Collect fee', Icons.credit_card_rounded, T.rose,
+                    _quick('Collect fee', Icons.credit_card_rounded, T.roseInk,
                         () => _featureTap('Fees')),
-                    _quick('Notice', Icons.campaign_rounded, T.amber,
+                    _quick('Notice', Icons.campaign_rounded, T.amberInk,
                         () => _featureTap('Notice Board')),
                   ],
                 ),
@@ -857,7 +857,7 @@ class _AdminScreenState extends State<AdminScreen> {
             Container(
               width: 44, height: 44,
               decoration: BoxDecoration(
-                  color: col.withOpacity(0.20),
+                  color: col.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(13)),
               child: Icon(ic, size: 21, color: col),
             ),
