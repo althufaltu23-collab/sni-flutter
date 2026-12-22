@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'session.dart';
+import 'payment_qr.dart';
 import 'store.dart';
 import 'student_notifications.dart';
 import 'sent_items.dart';
@@ -77,6 +79,8 @@ class _AdminScreenState extends State<AdminScreen> {
     ['Settings', 'gear', 'App settings'],
     ['Theme', 'theme', 'Change theme'],
     ['Language', 'lang', 'Change language'],
+    ['Payment QR', 'qr', 'Your own UPI id and QR'],
+    ['Biometric', 'finger', 'Enable or disable fingerprint login'],
     ['Security', 'lock', 'Change password'],
     ['Logout', 'out', 'End the session'],
   ];
@@ -658,6 +662,8 @@ class _AdminScreenState extends State<AdminScreen> {
       case 'theme': return Icons.palette_rounded;
       case 'lang': return Icons.translate_rounded;
       case 'lock': return Icons.lock_rounded;
+      case 'qr': return Icons.qr_code_2_rounded;
+      case 'finger': return Icons.fingerprint_rounded;
       case 'out': return Icons.logout_rounded;
       default: return Icons.circle_rounded;
     }
@@ -816,6 +822,14 @@ class _AdminScreenState extends State<AdminScreen> {
     if (name == 'Location') { _push(AdminLocationScreen(students: _students)); return; }
     if (name == 'Settings') { _push(AdminSettingsScreen(db: _db)); return; }
     if (name == 'Security') { _push(AdminSecurityScreen(teacher: widget.teacher)); return; }
+    if (name == 'Payment QR') {
+      _push(PaymentQrScreen(db: _db, teacher: widget.teacher));
+      return;
+    }
+    if (name == 'Biometric') {
+      _biometricSheet();
+      return;
+    }
     if (name == 'Quiz') { _push(AdminQuizScreen(db: _db)); return; }
     if (name == 'Fees Due') { _push(AdminFeesDueScreen(students: _students)); return; }
     if (name == 'Calendar') { _push(AdminCalendarScreen(db: _db)); return; }
@@ -844,6 +858,42 @@ class _AdminScreenState extends State<AdminScreen> {
       content: Text('${f[0]} — ${f[2]}'),
       behavior: SnackBarBehavior.floating,
     ));
+  }
+
+
+  /// Admin biometric on/off. The login screen already had a fingerprint
+  /// button and told the user to enable it "inside the app", but there was no
+  /// way to do that here.
+  void _biometricSheet() {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setSheet) => FutureBuilder<bool>(
+          future: Session.bioEnabled(),
+          builder: (ctx, snap) {
+            final on = snap.data ?? false;
+            return SwitchListTile(
+              secondary: const Icon(Icons.fingerprint),
+              title: const Text('Biometric Login'),
+              subtitle: Text(on
+                  ? 'Enabled - the fingerprint button on the login screen works'
+                  : 'Tap to enable fingerprint login'),
+              value: on,
+              onChanged: (v) async {
+                if (v) {
+                  await Session.enableBio(
+                      '${widget.teacher['id']}', '${widget.teacher['pin'] ?? ''}');
+                } else {
+                  await Session.disableBio();
+                }
+                setSheet(() {});
+              },
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _quick(String label, IconData ic, Color col, VoidCallback onTap) {
