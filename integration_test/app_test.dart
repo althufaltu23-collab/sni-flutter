@@ -58,10 +58,19 @@ void main() {
     await tester.enterText(fields.at(1), pin);
     await tester.pumpAndSettle();
     final btn = find.text('Login');
+    // ignore: avoid_print
+    print('LOGIN fields=${fields.evaluate().length} button=${btn.evaluate().length}');
     if (btn.evaluate().isNotEmpty) await tester.tap(btn.first);
     // the home screen fetches from Firestore
-    await tester.pump(const Duration(seconds: 15));
-    await tester.pumpAndSettle(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+
+    // Report what we ended up on, so a failed login is obvious.
+    final stillLogin = find.text('Login').evaluate().isNotEmpty;
+    final onHome = find.text('All features').evaluate().isNotEmpty ||
+        find.text('Admin Panel').evaluate().isNotEmpty;
+    // ignore: avoid_print
+    print('LOGIN result: stillOnLogin=$stillLogin onHome=$onHome');
   }
 
   /// Scrolls the list until the label is on screen. Returns false if absent.
