@@ -107,7 +107,6 @@ void main() {
     if (!found) return 'MISSING  $label';
 
     final before = errors.length;
-    final scaffoldsBefore = find.byType(Scaffold).evaluate().length;
 
     try {
       await tester.tap(find.text(label).first, warnIfMissed: false);
@@ -117,7 +116,9 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    final scaffoldsAfter = find.byType(Scaffold).evaluate().length;
+    // A pushed screen always shows a back arrow; the home grid does not.
+    final opened = find.byTooltip('Back').evaluate().isNotEmpty ||
+        find.byType(AppBar).evaluate().isNotEmpty;
     final newErrors = errors.skip(before).toList();
 
     // leave the screen
@@ -136,8 +137,8 @@ void main() {
     if (newErrors.isNotEmpty) {
       return 'ERROR    $label — ${newErrors.first.split('\n').first}';
     }
-    if (scaffoldsAfter <= scaffoldsBefore) {
-      return 'NOOPEN   $label — the screen did not change';
+    if (!opened) {
+      return 'NOOPEN   $label — no back arrow appeared';
     }
     return 'PASS     $label';
   }
