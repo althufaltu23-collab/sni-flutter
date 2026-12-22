@@ -114,11 +114,22 @@ class _SentItemsScreenState extends State<SentItemsScreen> {
     );
     if (yes != true) return;
     setState(() => _busy = true);
-    final id = '${m['id'] ?? ''}';
+    final id = '${m['id'] ?? ''}'.trim();
     final list = List<dynamic>.from(
         (_bucket.inV2 ? (((_db['v2'] as Map?) ?? {})[_bucket.key] as List?) : (_db[_bucket.key] as List?)) ??
             []);
-    list.removeWhere((x) => x is Map && '${x['id']}' == id);
+    // Older records carry no id, so matching on an empty id removed nothing
+    // and the row stayed on screen. Fall back to the title and date.
+    final title = '${m[_bucket.titleField] ?? ''}'.trim();
+    final date = '${m['date'] ?? ''}'.trim();
+    if (id.isNotEmpty) {
+      list.removeWhere((x) => x is Map && '${x['id']}' == id);
+    } else {
+      list.removeWhere((x) =>
+          x is Map &&
+          '${x[_bucket.titleField] ?? ''}'.trim() == title &&
+          '${x['date'] ?? ''}'.trim() == date);
+    }
     final ok = await _write(list);
     if (!mounted) return;
     setState(() => _busy = false);
