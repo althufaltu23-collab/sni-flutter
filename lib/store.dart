@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'api.dart';
 import 'services.dart';
+import 'outbox.dart';
 
 /// A snapshot of one Firestore document plus its version stamp.
 class Snap {
@@ -41,14 +42,23 @@ class Store {
   /// wrote in the meantime.
   static Future<bool> update(
       String doc, void Function(Map<String, dynamic>) change) async {
+    Map<String, dynamic>? lastSafe;
     for (var i = 0; i < 5; i++) {
       final s = await read(doc);
-      if (s == null) return false; // never write blind
+      if (s == null) {
+        // No read at all - keep whatever we already had and stop.
+        if (lastSafe != null) {
+          await Outbox.add(doc, lastSafe);
+          return true;
+        }
+        return false; // never write blind
+      }
       change(s.data);
       // Strip control characters and prove the JSON survives a round trip.
       final safe = Services.scrub(s.data);
       if (safe is! Map<String, dynamic>) return false;
       if (!Services.isSafe(safe)) return false;
+      lastSafe = safe;
       final pre = s.updateTime != null
           ? 'currentDocument.updateTime=${Uri.encodeQueryComponent(s.updateTime!)}'
           : 'currentDocument.exists=false';
@@ -68,6 +78,12 @@ class Store {
         return false;
       }
       await Future.delayed(Duration(milliseconds: 250 * (i + 1)));
+    }
+    // The server refused (usually the daily write quota). Keep the change
+    // locally and let the outbox send it when the quota resets.
+    if (lastSafe != null) {
+      await Outbox.add(doc, lastSafe);
+      return true;
     }
     return false;
   }
