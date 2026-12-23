@@ -25,6 +25,23 @@ Set them **before** the first deploy so the owner can sign in immediately. Never
 
 ---
 
+## 1b. Deploying on Cloudflare Workers instead of Netlify
+
+This project can also run on Cloudflare's free plan, with Cloudflare KV as the store.
+
+1. **Connect the repository** (one time, in the Cloudflare dashboard): Workers & Pages →
+   Create → Worker → **Connect to Git** → choose the repository and branch `ranjith-modi-catering`.
+2. Build command: `npm run build:worker`. Deploy command: `npx wrangler deploy`.
+3. Add the owner password as an encrypted secret (not a plain variable):
+   `npx wrangler secret put OWNER_PASSWORD` — or Project → Settings → Variables → Encrypt.
+   `OWNER_EMAIL` and `PUBLIC_WHATSAPP_NUMBER` are already in `wrangler.toml`.
+4. The KV namespace `RMC_KV` is bound in `wrangler.toml` (id `1952260b21454fcf9348820e6f6bada1`).
+5. The site is served at `https://<worker-name>.<your-subdomain>.workers.dev`.
+
+`wrangler.toml` is only used for this route; Netlify ignores it and uses `netlify.toml`.
+
+---
+
 ## 2. Deploy the code
 
 ### Option A — Netlify CLI (fastest, works from this folder)

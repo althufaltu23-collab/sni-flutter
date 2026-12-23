@@ -1,0 +1,20 @@
+# Cloudflare Workers deployment (alternative to Netlify).
+# Build: npm run build:worker   Deploy: npx wrangler deploy
+name = "ranjith-modi-catering"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "RMC_KV"
+id = "1952260b21454fcf9348820e6f6bada1"
+
+# Non-secret configuration. The owner password is NOT stored here - add it in
+# Cloudflare as an encrypted secret named OWNER_PASSWORD.
+[vars]
+OWNER_EMAIL = "917028675737@phone.sarvam.ai"
+PUBLIC_WHATSAPP_NUMBER = "919620795869"
+
+[observability]
+enabled = true
