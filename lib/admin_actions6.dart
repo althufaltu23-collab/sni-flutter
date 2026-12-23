@@ -5,6 +5,7 @@ import 'theme.dart';
 import 'notify.dart';
 import 'ui.dart';
 import 'services.dart';
+import 'api.dart';
 import 'theme_live.dart';
 import 'store.dart';
 
@@ -973,14 +974,31 @@ class _AdminQuizScreenState extends State<AdminQuizScreen> {
       .map((e) => Map<String, dynamic>.from(e))
       .toList();
 
-  Future<void> _save() async {
+  /// Saves the quiz list and re-reads it, so what is on screen is what the
+  /// server holds. Two things were wrong before: the list was written back
+  /// from the copy taken when the screen opened (so a deleted quiz came back
+  /// and other quizzes were wiped), and every save - including a delete -
+  /// told students "New quiz added".
+  Future<void> _save({String? announce}) async {
+    final mine = _q.map((e) => Map<String, dynamic>.from(e)).toList();
     final ok = await Store.update('content', (d) {
-      d['quizzes'] = _q;
+      d['quizzes'] = mine;
     });
-    if (ok) {
-      Notify.cls(null, 'New quiz added',
-          'A new quiz has been added. Open Quiz to attempt it.');
+    // Only an actual new quiz is announced, never an edit or a delete.
+    if (ok && announce != null) {
+      Notify.cls(null, 'New quiz added', announce);
     }
+    try {
+      final fresh = await Api.loadAll();
+      if (mounted) {
+        setState(() {
+          _q = ((fresh['quizzes'] as List?) ?? [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        });
+      }
+    } catch (_) {}
   }
 
   void _add() {
@@ -1060,7 +1078,8 @@ class _AdminQuizScreenState extends State<AdminQuizScreen> {
                                 'date': DateTime.now().toIso8601String().substring(0, 10),
                               }));
                           Navigator.pop(c);
-                          await _save();
+                          await _save(
+                              announce: 'A new quiz has been added. Open Quiz to attempt it.');
                         },
                         child: const Text('Create')),
                   ],
