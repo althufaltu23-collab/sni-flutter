@@ -152,6 +152,10 @@ class _AdminCctvScreenState extends State<AdminCctvScreen> {
       v2['cctv'] = _l;
       data['v2'] = v2;
     });
+    if (ok) {
+      Notify.cls(null, 'CCTV updated',
+          'A camera link has been updated. Open CCTV to view it.');
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Saved':'Could not save'), behavior: SnackBarBehavior.floating));
   }
