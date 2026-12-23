@@ -371,11 +371,17 @@ class _AdminLibraryScreenState extends State<AdminLibraryScreen> {
       .map((e) => Map<String, dynamic>.from(e))
       .toList();
 
-  Future<void> _save() => Store.update('content', (d) {
-        final v2 = Map<String, dynamic>.from((d['v2'] as Map?) ?? {});
-        v2['library'] = _l;
-        d['v2'] = v2;
-      });
+  Future<void> _save() async {
+    final ok = await Store.update('content', (d) {
+      final v2 = Map<String, dynamic>.from((d['v2'] as Map?) ?? {});
+      v2['library'] = _l;
+      d['v2'] = v2;
+    });
+    if (ok) {
+      Notify.cls(null, 'Library updated',
+          'The library record has been updated. Open Library to see your books.');
+    }
+  }
 
   void _addBook() {
     final t = TextEditingController();
@@ -576,6 +582,10 @@ class _AdminTransportScreenState extends State<AdminTransportScreen> {
       }
       d['students'] = list;
     });
+    if (ok) {
+      Notify.student(sid, 'Transport details updated',
+          'Your bus and route details have been updated. Open Transport to see them.');
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -655,6 +665,8 @@ class AdminHealthScreen extends StatelessWidget {
       }
       d['students'] = list;
     });
+    Notify.student(sid, 'Health record updated',
+        'Your health record has been updated. Open Health Records to see it.');
   }
 
   @override
