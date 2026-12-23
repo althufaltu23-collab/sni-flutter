@@ -176,22 +176,66 @@ class _AdminScreenState extends State<AdminScreen> {
 
   void _addStudent() {
     final name = TextEditingController();
-    final cls = TextEditingController();
     final pin = TextEditingController();
     final fee = TextEditingController(text: '1200');
+    // The class must be picked from the real list, not typed, so a child can
+    // never land in a class that does not exist.
+    final classes = ((_db['classes'] as List?) ?? [])
+        .map((e) => '$e')
+        .where((e) => e.isNotEmpty)
+        .toList();
+    String? picked = classes.isNotEmpty ? classes.first : null;
+    var showMore = false;
+
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
         title: const Text('New student'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
-              TextField(controller: cls, decoration: const InputDecoration(labelText: 'Class / Batch')),
-              TextField(controller: pin, decoration: const InputDecoration(labelText: 'PIN')),
-              TextField(controller: fee, keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Monthly fee')),
+              TextField(
+                  controller: name,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                      labelText: 'Name (required)',
+                      border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: picked,
+                decoration: const InputDecoration(
+                    labelText: 'Class', border: OutlineInputBorder()),
+                items: classes
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: (v) => setDlg(() => picked = v),
+              ),
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () => setDlg(() => showMore = !showMore),
+                icon: Icon(showMore ? Icons.expand_less : Icons.expand_more,
+                    size: 18),
+                label: Text(showMore
+                    ? 'Hide the optional fields'
+                    : 'Optional: PIN and monthly fee'),
+              ),
+              if (showMore) ...[
+                TextField(
+                    controller: pin,
+                    decoration: const InputDecoration(
+                        labelText: 'PIN (blank = 1234)',
+                        border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                TextField(
+                    controller: fee,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                        labelText: 'Monthly fee (optional)',
+                        border: OutlineInputBorder())),
+              ],
             ],
           ),
         ),
@@ -214,7 +258,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 _students.add({
                   'id': 'SNI-${n.toString().padLeft(3, '0')}',
                   'name': name.text.trim(),
-                  'cls': cls.text.trim(),
+                  'cls': picked ?? '',
                   'pin': pin.text.trim().isEmpty ? '1234' : pin.text.trim(),
                   'mfee': num.tryParse(fee.text) ?? 1200,
                   'paidTotal': 0,
@@ -228,6 +272,7 @@ class _AdminScreenState extends State<AdminScreen> {
             child: const Text('Save'),
           ),
         ],
+      ),
       ),
     );
   }
