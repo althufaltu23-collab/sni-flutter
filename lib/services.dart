@@ -303,12 +303,26 @@ class Services {
       }
       // Keep the queue short so the document never hits the 1 MiB limit.
       if (q.length > 100) q = q.sublist(q.length - 100);
-      q.add({
-        't': DateTime.now().millisecondsSinceEpoch,
-        'ti': clean(title),
-        'm': clean(body),
-        'to': to ?? (cls == null || cls == 'all' ? 'ALL' : cls),
+
+      final ti = clean(title);
+      final m = clean(body);
+      final target = to ?? (cls == null || cls == 'all' ? 'ALL' : cls);
+
+      // The same message was going out 6-10 times for one action. A queued
+      // item is now skipped when an identical one for the same target is
+      // already waiting, or was sent in the last two minutes.
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dup = q.any((e) {
+        if (e is! Map) return false;
+        if ('${e['ti']}' != ti || '${e['m']}' != m || '${e['to']}' != target) {
+          return false;
+        }
+        final t = (e['t'] is num) ? (e['t'] as num).toInt() : 0;
+        return now - t < 120000;
       });
+      if (dup) return true;
+
+      q.add({'t': now, 'ti': ti, 'm': m, 'to': target});
       final r = await http.patch(
         Uri.parse('$firestore/sninotify/main?key=$apiKey'),
         headers: {'Content-Type': 'application/json'},
