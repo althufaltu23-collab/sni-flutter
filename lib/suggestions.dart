@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'store.dart';
+import 'services.dart';
 import 'notify.dart';
 import 'theme.dart';
 import 'ui.dart';
@@ -96,6 +97,18 @@ class _SuggestionBoxScreenState extends State<SuggestionBoxScreen> {
       });
       data['suggestions'] = list;
     });
+    // Tell the office straight away, the same way a doubt or a fee payment
+    // already does, so nothing a student sends lands silently.
+    if (ok) {
+      try {
+        final owner = '${widget.student?['owner'] ?? ''}'.trim();
+        await Services.sendPush(
+          title: 'New suggestion from ${_anon ? 'a student' : (widget.student?['name'] ?? 'a student')}',
+          body: msg.length > 90 ? msg.substring(0, 90) : msg,
+          to: owner.isEmpty ? 'ADMIN' : owner,
+        );
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
