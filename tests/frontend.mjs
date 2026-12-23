@@ -166,6 +166,11 @@ function clearGlobals() {
     window.document.querySelector('[data-bind="phone"]').textContent,
   );
   check(
+    'home: menu card number is shown in the footer',
+    window.document.querySelector('[data-bind="phoneCard"]').textContent.trim() === '8583892931',
+    window.document.querySelector('[data-bind="phoneCard"]').textContent,
+  );
+  check(
     'home: WhatsApp links point at wa.me',
     window.document.querySelector('[data-bind="whatsapp"]').getAttribute('href').startsWith('https://wa.me/'),
   );

@@ -323,6 +323,14 @@ async function loadSettings() {
     el.textContent = settings.phoneSecondary;
     if (el.tagName === 'A') el.href = `tel:+91${settings.phoneSecondary}`;
   });
+  document.querySelectorAll('[data-bind="phoneCard"]').forEach((el) => {
+    if (!settings.phoneCard) {
+      el.closest('li')?.setAttribute('hidden', '');
+      return;
+    }
+    el.textContent = settings.phoneCard;
+    if (el.tagName === 'A') el.href = `tel:+91${settings.phoneCard}`;
+  });
   document.querySelectorAll('[data-bind="email"]').forEach((el) => {
     if (!settings.email) {
       el.hidden = true;

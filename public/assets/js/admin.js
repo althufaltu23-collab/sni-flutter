@@ -1212,6 +1212,9 @@ async function renderSettings() {
           <div class="field"><label for="s-phone2">Secondary phone</label><input id="s-phone2" name="phoneSecondary" maxlength="20" value="${esc(
             settings.phoneSecondary || '',
           )}"></div>
+          <div class="field"><label for="s-phone-card">Number printed on the menu card</label><input id="s-phone-card" name="phoneCard" maxlength="20" value="${esc(
+            settings.phoneCard || '',
+          )}"></div>
           <div class="field"><label for="s-whatsapp">WhatsApp number (with country code)</label><input id="s-whatsapp" name="whatsapp" maxlength="15" value="${esc(
             settings.whatsapp || '',
           )}"></div>
@@ -1294,6 +1297,7 @@ async function renderSettings() {
           tagline: form.elements.tagline.value.trim(),
           phonePrimary: form.elements.phonePrimary.value.trim(),
           phoneSecondary: form.elements.phoneSecondary.value.trim(),
+          phoneCard: form.elements.phoneCard.value.trim(),
           whatsapp: form.elements.whatsapp.value.trim(),
           email: form.elements.email.value.trim(),
           serviceAreas: form.elements.areas.value

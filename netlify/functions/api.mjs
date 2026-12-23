@@ -126,6 +126,7 @@ function publicSettings(settings) {
     tagline: s.tagline,
     phonePrimary: s.phonePrimary,
     phoneSecondary: s.phoneSecondary,
+    phoneCard: s.phoneCard || '',
     whatsapp: s.whatsapp,
     whatsappLink: whatsappLink(
       s.whatsapp,
@@ -1227,6 +1228,7 @@ route('PUT', '/admin/settings', 'owner', async ({ body, data: s }) => {
   if (body.tagline !== undefined) next.tagline = clean(body.tagline, 240);
   if (body.phonePrimary !== undefined) next.phonePrimary = clean(body.phonePrimary, 20);
   if (body.phoneSecondary !== undefined) next.phoneSecondary = clean(body.phoneSecondary, 20);
+  if (body.phoneCard !== undefined) next.phoneCard = clean(body.phoneCard, 20);
   if (body.whatsapp !== undefined) next.whatsapp = String(body.whatsapp).replace(/[^\d]/g, '').slice(0, 15);
   if (body.email !== undefined) next.email = cleanEmail(body.email);
   if (body.serviceAreas !== undefined) {

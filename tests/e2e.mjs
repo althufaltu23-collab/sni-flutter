@@ -117,6 +117,7 @@ let menu;
   const res = await call('GET', '/api/settings');
   eq('GET /api/settings returns 200', res.status, 200);
   eq('business phone is the real number', res.data.settings.phonePrimary, '9620795869');
+  eq('menu card number is published too', res.data.settings.phoneCard, '8583892931');
   check('settings never leak the owner password', !JSON.stringify(res.data).includes('OwnerPass123!'));
   check('settings never leak env secrets', !JSON.stringify(res.data).toLowerCase().includes('resend'));
 }

@@ -10,10 +10,10 @@ npm test           # runs all three suites
 
 | Suite | File | Assertions | Result |
 | --- | --- | --- | --- |
-| API / business logic | `tests/e2e.mjs` | 134 | **134 passed, 0 failed** |
-| Frontend rendering | `tests/frontend.mjs` | 77 | **77 passed, 0 failed** |
+| API / business logic | `tests/e2e.mjs` | 138 | **138 passed, 0 failed** |
+| Frontend rendering | `tests/frontend.mjs` | 78 | **78 passed, 0 failed** |
 | Static links, assets, SEO, secrets | `tests/static.mjs` | 25 | **25 passed, 0 failed** |
-| **Total** | | **236** | **all passing** |
+| **Total** | | **241** | **all passing** |
 
 ---
 
