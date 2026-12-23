@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /portal.html
+Disallow: /login.html
+Disallow: /track.html
+
+Sitemap: https://ranjith-modi-catering-goio.netlify.app/sitemap.xml

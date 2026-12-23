@@ -1,0 +1,41 @@
+<!-- Menu page -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Bengaluru · Per-plate quotation</p>
+    <h1>The menu</h1>
+    <p>Search by name, filter by section and build your selection. Dishes marked “price on quotation” are quoted per plate for your guest count — nothing is charged on this website.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="menu-toolbar">
+      <div class="search-field">
+        <label class="sr-only" for="dish-search" style="position:absolute;left:-9999px">Search dishes</label>
+        <input id="dish-search" type="search" placeholder="Search dishes — biryani, dosa, paneer…" data-search autocomplete="off">
+      </div>
+      <div class="chips" data-chips role="group" aria-label="Filter by category"></div>
+    </div>
+
+    <div class="spread mb-2">
+      <h2 data-category-title style="font-size:1.2rem;margin:0">The full menu</h2>
+      <span class="small muted">Prices are per plate unless stated. All menus are confirmed in writing.</span>
+    </div>
+
+    <div class="dish-grid" data-dish-grid></div>
+
+    <div class="empty-state" data-empty hidden>
+      <h3>No dishes match that search</h3>
+      <p>Try a different word, or clear the filter to see the whole menu.</p>
+    </div>
+
+    <div class="card mt-3">
+      <h3 style="font-size:1rem">How pricing works</h3>
+      <p class="small muted" style="margin:0">
+        Catering is priced per plate for the number of guests you confirm, plus any extras such as live counters and service staff.
+        Because the owner sets every price, dishes stay on “price on quotation” until the rate for your event is confirmed.
+        You will always see the full breakdown before paying anything.
+      </p>
+    </div>
+  </div>
+</section>

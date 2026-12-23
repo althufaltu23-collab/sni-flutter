@@ -1,0 +1,49 @@
+<!-- Customer portal -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Private to you</p>
+    <h1>My bookings</h1>
+    <p>Your quotations, advance payments and booking status — all in one place.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div data-auth-gate hidden>
+      <div class="card center">
+        <h2>Sign in to see your bookings</h2>
+        <p class="muted">Your booking portal is private. Sign in with the email you used, or create an account in a few seconds.</p>
+        <div class="row" style="justify-content:center">
+          <a class="btn btn--primary" href="/login.html?next=%2Fportal.html">Sign in</a>
+          <a class="btn btn--quiet" href="/login.html?tab=register&next=%2Fportal.html">Create account</a>
+        </div>
+        <p class="small muted mt-3">Booked as a guest? <a href="/track.html">Track your booking</a> with your reference and mobile number.</p>
+      </div>
+    </div>
+
+    <div data-portal-content hidden>
+      <div class="spread mb-2">
+        <div>
+          <p class="eyebrow" style="margin-bottom:2px">Signed in</p>
+          <h2 style="font-size:1.2rem;margin:0" data-bind="userName">—</h2>
+          <p class="small muted" style="margin:0" data-bind="userEmail">—</p>
+        </div>
+        <div class="row">
+          <a class="btn btn--quiet btn--sm" href="/menu.html">Add dishes</a>
+          <button class="btn btn--quiet btn--sm" type="button" data-logout>Sign out</button>
+        </div>
+      </div>
+
+      <div data-bookings></div>
+
+      <div class="card mt-3">
+        <h3 style="font-size:1rem">Need help with a booking?</h3>
+        <p class="small muted">Call or WhatsApp us with your booking reference and we will sort it out.</p>
+        <div class="row">
+          <a class="btn btn--quiet btn--sm" href="tel:+919620795869" data-bind="phone">9620795869</a>
+          <a class="btn btn--quiet btn--sm" href="https://wa.me/919620795869" data-bind="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+{
+  "name": "ranjith-modi-catering",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ranjith Modi Catering & Food Service - premium catering website with menu management, bookings, quotations, advance payments and owner dashboard.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "pages": "python3 tools/build_pages.py",
+    "test": "node tests/e2e.mjs && node tests/frontend.mjs && node tests/static.mjs",
+    "dev": "netlify dev",
+    "test:api": "node tests/e2e.mjs",
+    "test:ui": "node tests/frontend.mjs",
+    "test:static": "node tests/static.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Ranjith Modi Catering</title>
+  <meta name="description" content="Sign in to your booking portal to view quotations, accept them and submit advance payment references.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://ranjith-modi-catering-goio.netlify.app/login.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ranjith Modi Catering &amp; Food Service">
+  <meta property="og:title" content="Sign in | Ranjith Modi Catering">
+  <meta property="og:description" content="Sign in to your booking portal to view quotations, accept them and submit advance payment references.">
+  <meta property="og:url" content="https://ranjith-modi-catering-goio.netlify.app/login.html">
+  <meta property="og:image" content="https://ranjith-modi-catering-goio.netlify.app/assets/img/og-image.png">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#5b1220">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+  <link rel="preload" href="/assets/css/styles.css" as="style">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="announcement" data-announcement hidden></div>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/" aria-label="Ranjith Modi Catering and Food Service — home">
+        <span class="brand__mark" aria-hidden="true">RM</span>
+        <span class="brand__text">
+          <span class="brand__name">Ranjith Modi</span>
+          <span class="brand__sub">Catering &amp; Food Service</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main">
+          <a href="/">Home</a>
+          <a href="/menu.html">Menu</a>
+          <a href="/gallery.html">Gallery</a>
+          <a href="/about.html">About</a>
+          <a href="/faq.html">FAQ</a>
+          <a href="/contact.html">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="cart-btn" type="button" data-open-cart aria-label="Open your dish selection">
+          Selection <span class="cart-count" data-cart-count hidden>0</span>
+        </button>
+        <a class="btn btn--primary btn--sm" href="/booking.html" style="display:none" data-desktop-cta>Book</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="/">Home</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/about.html">About</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/portal.html">My bookings</a>
+        <a href="/booking.html">Request a booking</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Sign in / register -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Booking portal</p>
+    <h1>Sign in</h1>
+    <p>Customers can see quotations, accept them and submit payment references. The owner signs in here too.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" style="max-width:560px">
+    <div class="alert alert--ok" data-already-signed-in hidden></div>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" role="tab" data-tab="login" aria-selected="true">Sign in</button>
+        <button class="tab" type="button" role="tab" data-tab="register" aria-selected="false">Create account</button>
+      </div>
+
+      <div data-panel="login">
+        <form data-login-form novalidate>
+          <div class="alert alert--bad" data-form-error hidden></div>
+          <div class="field" data-field="email">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" required autocomplete="email">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="password">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" required autocomplete="current-password">
+            <span class="error"></span>
+          </div>
+          <button class="btn btn--primary btn--block mt-2" type="submit">Sign in</button>
+        </form>
+        <p class="small muted mt-2">New here? <button class="btn btn--quiet btn--sm" type="button" data-switch-register>Create a customer account</button></p>
+      </div>
+
+      <div data-panel="register" hidden>
+        <form data-register-form novalidate>
+          <div class="alert alert--bad" data-form-error hidden></div>
+          <div class="field" data-field="name">
+            <label for="reg-name">Your name</label>
+            <input id="reg-name" name="name" required maxlength="80" autocomplete="name">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="email">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" required autocomplete="email">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="mobile">
+            <label for="reg-mobile">Mobile (optional)</label>
+            <input id="reg-mobile" name="mobile" maxlength="15" autocomplete="tel">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="password">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+            <span class="hint">At least 8 characters.</span>
+            <span class="error"></span>
+          </div>
+          <button class="btn btn--primary btn--block mt-2" type="submit">Create account</button>
+        </form>
+        <p class="small muted mt-2">Already have an account? <button class="btn btn--quiet btn--sm" type="button" data-switch-login>Sign in</button></p>
+      </div>
+    </div>
+
+    <p class="small muted mt-2">
+      Just want to check a booking? <a href="/track.html">Track it with your reference and mobile number</a> — no account needed.
+    </p>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h3 data-bind="businessName">Ranjith Modi Catering &amp; Food Service</h3>
+          <p data-bind="tagline">Catering in Bengaluru for weddings, family functions and corporate events.</p>
+          <p class="small">Serving: <span data-bind="areas">Bengaluru</span></p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="/menu.html">Menu</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/about.html">About us</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/booking.html">Request a booking</a></li>
+            <li><a href="/track.html">Track a booking</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Account</h3>
+          <ul class="footer-links">
+            <li><a href="/login.html">Customer sign in</a></li>
+            <li><a href="/portal.html">My bookings</a></li>
+            <li><a href="/login.html?next=%2Fadmin.html">Owner sign in</a></li>
+            <li><a href="/privacy.html">Privacy policy</a></li>
+            <li><a href="/terms.html">Terms &amp; conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Talk to us</h3>
+          <ul class="footer-links">
+            <li><a href="tel:+919620795869" data-bind="phone">9620795869</a></li>
+            <li><a href="tel:+918002349639" data-bind="phone2">8002349639</a></li>
+            <li><a href="https://wa.me/919620795869" data-bind="whatsapp" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a href="mailto:" data-bind="email" hidden>Email</a></li>
+          </ul>
+          <p class="small">Bengaluru, Karnataka, India</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Ranjith Modi Catering &amp; Food Service. All rights reserved.</span>
+        <span>Prices are quoted per event. No payment is taken on this website.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal"></div>
+  <script type="module" src="/assets/js/auth.js"></script>
+</body>
+</html>

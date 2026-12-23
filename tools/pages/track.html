@@ -1,0 +1,31 @@
+<!-- Public booking tracking -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">No account needed</p>
+    <h1>Track your booking</h1>
+    <p>Enter the reference we sent you and the mobile number on the booking.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" style="max-width:640px">
+    <form class="card" data-track-form>
+      <div class="alert alert--bad" data-track-error hidden></div>
+      <div class="field">
+        <label for="track-ref">Booking reference</label>
+        <input id="track-ref" name="ref" required placeholder="RMC-261223-4F7A" autocomplete="off" style="text-transform:uppercase">
+      </div>
+      <div class="field mt-2">
+        <label for="track-mobile">Mobile number used for the booking</label>
+        <input id="track-mobile" name="mobile" required inputmode="numeric" maxlength="15" autocomplete="tel">
+      </div>
+      <button class="btn btn--primary mt-2" type="submit">Check status</button>
+    </form>
+
+    <div class="mt-3" data-track-result hidden></div>
+
+    <p class="small muted mt-3">
+      Want to accept a quotation or submit a payment reference? <a href="/portal.html">Sign in to your portal</a>.
+    </p>
+  </div>
+</section>

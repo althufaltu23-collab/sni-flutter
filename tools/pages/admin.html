@@ -1,0 +1,20 @@
+<!-- Owner dashboard shell. All content is rendered by /assets/js/admin.js after the
+     server confirms the session belongs to an owner account. -->
+<div class="admin-shell">
+  <aside class="admin-side">
+    <h2>Owner dashboard</h2>
+    <nav class="admin-nav" id="admin-nav" aria-label="Dashboard sections"></nav>
+    <div style="margin-top:20px;padding:0 10px" class="small">
+      <p class="muted" style="color:rgba(255,255,255,.5);margin:0 0 6px">Signed in as</p>
+      <p style="color:#fff;margin:0 0 10px" data-bind="userName">—</p>
+      <a href="/" class="small" style="color:var(--gold-soft)">← View website</a><br>
+      <button class="btn btn--quiet btn--sm" type="button" data-logout style="margin-top:10px">Sign out</button>
+    </div>
+  </aside>
+  <div class="admin-main" id="admin-main">
+    <div class="stack">
+      <div class="skeleton" style="height:28px;width:40%"></div>
+      <div class="skeleton" style="height:90px"></div>
+    </div>
+  </div>
+</div>

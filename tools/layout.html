@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  {{ROBOTS}}
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ranjith Modi Catering &amp; Food Service">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#5b1220">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/favicon.svg">
+  <link rel="preload" href="/assets/css/styles.css" as="style">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  {{JSONLD}}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="announcement" data-announcement hidden></div>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/" aria-label="Ranjith Modi Catering and Food Service — home">
+        <span class="brand__mark" aria-hidden="true">RM</span>
+        <span class="brand__text">
+          <span class="brand__name">Ranjith Modi</span>
+          <span class="brand__sub">Catering &amp; Food Service</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main">
+          {{NAV}}
+      </nav>
+
+      <div class="header-actions">
+        <button class="cart-btn" type="button" data-open-cart aria-label="Open your dish selection">
+          Selection <span class="cart-count" data-cart-count hidden>0</span>
+        </button>
+        <a class="btn btn--primary btn--sm" href="/booking.html" style="display:none" data-desktop-cta>Book</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+        {{MOBILE_NAV}}
+    </div>
+  </header>
+
+  <main id="main">
+    {{BODY}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h3 data-bind="businessName">Ranjith Modi Catering &amp; Food Service</h3>
+          <p data-bind="tagline">Catering in Bengaluru for weddings, family functions and corporate events.</p>
+          <p class="small">Serving: <span data-bind="areas">Bengaluru</span></p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="/menu.html">Menu</a></li>
+            <li><a href="/gallery.html">Gallery</a></li>
+            <li><a href="/about.html">About us</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/booking.html">Request a booking</a></li>
+            <li><a href="/track.html">Track a booking</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Account</h3>
+          <ul class="footer-links">
+            <li><a href="/login.html">Customer sign in</a></li>
+            <li><a href="/portal.html">My bookings</a></li>
+            <li><a href="/login.html?next=%2Fadmin.html">Owner sign in</a></li>
+            <li><a href="/privacy.html">Privacy policy</a></li>
+            <li><a href="/terms.html">Terms &amp; conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Talk to us</h3>
+          <ul class="footer-links">
+            <li><a href="tel:+919620795869" data-bind="phone">9620795869</a></li>
+            <li><a href="tel:+918002349639" data-bind="phone2">8002349639</a></li>
+            <li><a href="https://wa.me/919620795869" data-bind="whatsapp" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a href="mailto:" data-bind="email" hidden>Email</a></li>
+          </ul>
+          <p class="small">Bengaluru, Karnataka, India</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Ranjith Modi Catering &amp; Food Service. All rights reserved.</span>
+        <span>Prices are quoted per event. No payment is taken on this website.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal"></div>
+  {{SCRIPTS}}
+</body>
+</html>

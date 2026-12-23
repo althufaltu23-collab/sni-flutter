@@ -1,0 +1,9 @@
+node_modules/
+.local-data/
+.env
+.env.local
+.netlify/
+dist/
+*.log
+.DS_Store
+tests/.tmp/

@@ -1,0 +1,72 @@
+<!-- Sign in / register -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Booking portal</p>
+    <h1>Sign in</h1>
+    <p>Customers can see quotations, accept them and submit payment references. The owner signs in here too.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" style="max-width:560px">
+    <div class="alert alert--ok" data-already-signed-in hidden></div>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" role="tab" data-tab="login" aria-selected="true">Sign in</button>
+        <button class="tab" type="button" role="tab" data-tab="register" aria-selected="false">Create account</button>
+      </div>
+
+      <div data-panel="login">
+        <form data-login-form novalidate>
+          <div class="alert alert--bad" data-form-error hidden></div>
+          <div class="field" data-field="email">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" required autocomplete="email">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="password">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" required autocomplete="current-password">
+            <span class="error"></span>
+          </div>
+          <button class="btn btn--primary btn--block mt-2" type="submit">Sign in</button>
+        </form>
+        <p class="small muted mt-2">New here? <button class="btn btn--quiet btn--sm" type="button" data-switch-register>Create a customer account</button></p>
+      </div>
+
+      <div data-panel="register" hidden>
+        <form data-register-form novalidate>
+          <div class="alert alert--bad" data-form-error hidden></div>
+          <div class="field" data-field="name">
+            <label for="reg-name">Your name</label>
+            <input id="reg-name" name="name" required maxlength="80" autocomplete="name">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="email">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" required autocomplete="email">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="mobile">
+            <label for="reg-mobile">Mobile (optional)</label>
+            <input id="reg-mobile" name="mobile" maxlength="15" autocomplete="tel">
+            <span class="error"></span>
+          </div>
+          <div class="field mt-2" data-field="password">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+            <span class="hint">At least 8 characters.</span>
+            <span class="error"></span>
+          </div>
+          <button class="btn btn--primary btn--block mt-2" type="submit">Create account</button>
+        </form>
+        <p class="small muted mt-2">Already have an account? <button class="btn btn--quiet btn--sm" type="button" data-switch-login>Sign in</button></p>
+      </div>
+    </div>
+
+    <p class="small muted mt-2">
+      Just want to check a booking? <a href="/track.html">Track it with your reference and mobile number</a> — no account needed.
+    </p>
+  </div>
+</section>

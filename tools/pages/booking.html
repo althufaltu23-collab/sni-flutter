@@ -1,0 +1,101 @@
+<!-- Booking page -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Booking request</p>
+    <h1>Request your catering date</h1>
+    <p>Tell us about the event and the dishes you have chosen. We reply with a per-plate quotation. No payment is taken on this website.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="portal-grid">
+      <div>
+        <form class="card" data-booking-form novalidate>
+          <div class="alert alert--bad" data-form-error hidden></div>
+          <h2 style="font-size:1.2rem">Your details</h2>
+          <div class="form-grid form-grid--2">
+            <div class="field" data-field="name">
+              <label for="name">Full name *</label>
+              <input id="name" name="name" required maxlength="80" autocomplete="name">
+              <span class="error"></span>
+            </div>
+            <div class="field" data-field="mobile">
+              <label for="mobile">Mobile number *</label>
+              <input id="mobile" name="mobile" required inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="10-digit number">
+              <span class="error"></span>
+            </div>
+            <div class="field" data-field="email">
+              <label for="email">Email (optional)</label>
+              <input id="email" name="email" type="email" maxlength="200" autocomplete="email">
+              <span class="hint">Used only for your quotation and updates.</span>
+              <span class="error"></span>
+            </div>
+            <div class="field" data-field="guests">
+              <label for="guests">Number of guests *</label>
+              <input id="guests" name="guests" type="number" min="1" max="20000" required inputmode="numeric">
+              <span class="error"></span>
+            </div>
+            <div class="field" data-field="eventDate">
+              <label for="eventDate">Event date *</label>
+              <input id="eventDate" name="eventDate" type="date" required>
+              <span class="error"></span>
+            </div>
+            <div class="field" data-field="eventType">
+              <label for="eventType">Event type *</label>
+              <select id="eventType" name="eventType" required></select>
+              <span class="error"></span>
+            </div>
+            <div class="field span-2" data-field="location">
+              <label for="location">Event location *</label>
+              <input id="location" name="location" required maxlength="200" placeholder="Venue name and area, e.g. Jayanagar, Bengaluru">
+              <span class="error"></span>
+            </div>
+            <div class="field span-2">
+              <label for="specialRequirements">Special requirements</label>
+              <textarea id="specialRequirements" name="specialRequirements" maxlength="600" placeholder="Jain plates, no onion-garlic, allergies, service staff, serving time…"></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="message">Anything else</label>
+              <textarea id="message" name="message" maxlength="900" placeholder="Tell us about the occasion, timings or décor."></textarea>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <button class="btn btn--primary" type="submit" data-submit>Send booking request</button>
+            <a class="btn btn--quiet" href="/menu.html">Add more dishes</a>
+          </div>
+          <p class="small muted mt-2">
+            By sending this request you agree to our <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.
+            A booking request is not a confirmed order until you accept a quotation.
+          </p>
+        </form>
+
+        <div data-confirmation hidden></div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h2 style="font-size:1.1rem">Your selection</h2>
+          <div data-selection></div>
+          <div class="empty-state" data-selection-empty hidden style="padding:26px 0">
+            <h3 style="font-size:1rem">Nothing selected yet</h3>
+            <p class="small">Pick dishes from the menu and they will appear here.</p>
+            <a class="btn btn--ghost btn--sm" href="/menu.html">Open the menu</a>
+          </div>
+          <div class="divider"></div>
+          <div class="totals"><span>Estimated subtotal</span><strong data-selection-total>—</strong></div>
+          <p class="small muted mt-2" data-selection-note hidden></p>
+        </div>
+
+        <div class="card mt-2">
+          <h3 style="font-size:1rem">Prefer to talk?</h3>
+          <p class="small muted">Call us directly and we will take your requirements over the phone.</p>
+          <div class="row">
+            <a class="btn btn--quiet btn--sm" href="tel:+919620795869" data-bind="phone">9620795869</a>
+            <a class="btn btn--quiet btn--sm" href="https://wa.me/919620795869" data-bind="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
