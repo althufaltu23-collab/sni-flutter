@@ -93,8 +93,21 @@ let menu;
   const res = await call('GET', '/api/menu');
   menu = res.data;
   eq('GET /api/menu returns 200', res.status, 200);
-  check('menu has the 12 requested categories', menu.categories.length === 12, `got ${menu.categories.length}`);
-  check('menu has placeholder dishes', menu.dishes.length >= 30, `got ${menu.dishes.length}`);
+  check('menu has the 13 categories from the menu card', menu.categories.length === 13, `got ${menu.categories.length}`);
+  const requiredCategories = [
+    'breakfast', 'snacks', 'starters', 'chaat', 'main-course', 'rice-biryani',
+    'indian-breads', 'desserts', 'beverages', 'live-counters', 'packages', 'custom-menu',
+  ];
+  check(
+    'every category the brief asked for still exists',
+    requiredCategories.every((id) => menu.categories.some((c) => c.id === id)),
+  );
+  check(
+    'dishes come from the menu card (Veg Biryani, Raj Kachori present)',
+    menu.dishes.some((d) => d.name === 'Veg Biryani') && menu.dishes.some((d) => d.name === 'Raj Kachori'),
+  );
+  check('menu card is pure vegetarian, so no dish is marked non-veg', menu.dishes.every((d) => d.diet !== 'nonveg'));
+  check('menu carries the full dish list', menu.dishes.length === 47, `got ${menu.dishes.length}`);
   check('no prices are invented (all quotation-only)', menu.dishes.every((d) => d.price === null));
   check('no ingredients are invented', menu.dishes.every((d) => d.ingredients === ''));
 }
