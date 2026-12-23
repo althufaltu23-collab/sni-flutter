@@ -736,14 +736,31 @@ class _AdminSyllabusScreenState extends State<AdminSyllabusScreen> {
   final _c = TextEditingController(text:'Ch-1');
   Future<void> _save() async {
     if (_t.text.trim().isEmpty) return;
-    final data = Map<String,dynamic>.from(widget.db);
-    final v2 = Map<String,dynamic>.from((data['v2'] as Map?) ?? {});
-    final list = List<dynamic>.from((v2['syllabus'] as List?) ?? []);
-    list.insert(0, {'title':_t.text.trim(),'subject':_s.text.trim(),'chapter':_c.text.trim(),'cls':'all'});
-    v2['syllabus'] = list; data['v2'] = v2;
-    final ok = await Services.save('content', data);
+    final row = {
+      'id': 'SY${DateTime.now().millisecondsSinceEpoch}',
+      'title': _t.text.trim(),
+      'subject': _s.text.trim(),
+      'chapter': _c.text.trim(),
+      'cls': 'all',
+    };
+    // Read the document fresh and add to it, instead of writing back the copy
+    // taken when this screen opened - that copy would wipe anything added
+    // elsewhere in the meantime.
+    final ok = await Store.update('content', (data) {
+      final v2 = Map<String, dynamic>.from((data['v2'] as Map?) ?? {});
+      final list = List<dynamic>.from((v2['syllabus'] as List?) ?? []);
+      list.insert(0, row);
+      v2['syllabus'] = list;
+      data['v2'] = v2;
+    });
+    if (ok) {
+      Notify.cls(null, 'Syllabus updated',
+          'A new syllabus topic has been added. Open Syllabus to see it.');
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Topic added':'Could not save'), behavior: SnackBarBehavior.floating));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'Topic added' : 'Could not save'),
+        behavior: SnackBarBehavior.floating));
     if (ok) Navigator.pop(context, true);
   }
   @override
