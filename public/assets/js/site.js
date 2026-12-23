@@ -301,7 +301,13 @@ async function loadSettings() {
   try {
     settings = (await api('/api/settings')).settings;
   } catch {
-    return;
+    // Host without a backend (e.g. GitHub Pages): use the exported JSON.
+    try {
+      settings = (await (await fetch('/assets/data/settings.json')).json()).settings;
+      document.documentElement.dataset.staticSite = 'true';
+    } catch {
+      return;
+    }
   }
   window.RMC_SETTINGS = settings;
 
@@ -379,7 +385,12 @@ async function loadSettings() {
 
 async function loadFeatured(host) {
   try {
-    const { dishes } = await api('/api/menu');
+    let dishes;
+    try {
+      dishes = (await api('/api/menu')).dishes;
+    } catch {
+      dishes = (await (await fetch('/assets/data/menu.json')).json()).dishes;
+    }
     const featured = dishes.filter((d) => d.featured).slice(0, 3);
     const list = featured.length ? featured : dishes.slice(0, 3);
     host.innerHTML = list

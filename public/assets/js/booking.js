@@ -173,6 +173,28 @@ async function submit(event) {
     showConfirmation(res.booking, res.whatsapp);
     toast('Booking request sent', 'ok');
   } catch (err) {
+    // No backend on this host: hand the enquiry to WhatsApp instead of failing.
+    if (!err.status || err.status === 404 || err.status >= 500) {
+      const lines = cart.map((i) => `• ${i.name} × ${i.qty}`).join('\n');
+      const text = [
+        `Hello, I would like a catering quotation.`,
+        `Name: ${payload.name}`,
+        `Mobile: ${payload.mobile}`,
+        `Event: ${payload.eventType} on ${payload.eventDate}`,
+        `Venue: ${payload.location}`,
+        `Guests: ${payload.guests}`,
+        payload.specialRequirements ? `Requirements: ${payload.specialRequirements}` : '',
+        lines ? `Dishes:\n${lines}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      const number = (window.RMC_SETTINGS && window.RMC_SETTINGS.whatsapp) || '919620795869';
+      window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      toast('Opening WhatsApp with your enquiry', 'ok');
+      btn.disabled = false;
+      btn.textContent = 'Send booking request';
+      return;
+    }
     if (err.details && Object.keys(err.details).length) {
       Object.entries(err.details).forEach(([field, message]) => setFieldError(field, message));
       toast('Please check the highlighted fields.', 'bad');

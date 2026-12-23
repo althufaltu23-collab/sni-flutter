@@ -116,10 +116,19 @@ async function main() {
   try {
     state.menu = isPreview ? await api('/api/admin/menu/preview') : await api('/api/menu');
   } catch (err) {
+    if (!isPreview) {
+      try {
+        state.menu = await (await fetch('/assets/data/menu.json')).json();
+      } catch {
+        state.menu = null;
+      }
+    }
+  }
+  if (!state.menu) {
     if (grid) {
       grid.innerHTML = `<div class="empty-state"><h3>${isPreview ? 'Preview unavailable' : 'Menu unavailable'}</h3><p>${esc(
-        isPreview ? 'Sign in as the owner in this browser to preview unpublished changes.' : err.message,
-      )}</p><button class="btn btn--primary btn--sm" type="button" onclick="location.reload()">Try again</button></div>`;
+        isPreview ? 'Sign in as the owner in this browser to preview unpublished changes.' : 'Please call us and we will share the menu.',
+      )}</p><a class="btn btn--primary btn--sm" href="tel:+919620795869">Call 9620795869</a></div>`;
     }
     return;
   }
