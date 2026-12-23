@@ -174,107 +174,12 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  /// New admission uses the same full form as editing a student, so every
+  /// detail the profile shows can be filled in at admission time. Only the
+  /// name is required; the rest is optional.
   void _addStudent() {
-    final name = TextEditingController();
-    final pin = TextEditingController();
-    final fee = TextEditingController(text: '1200');
-    // The class must be picked from the real list, not typed, so a child can
-    // never land in a class that does not exist.
-    final classes = ((_db['classes'] as List?) ?? [])
-        .map((e) => '$e')
-        .where((e) => e.isNotEmpty)
-        .toList();
-    String? picked = classes.isNotEmpty ? classes.first : null;
-    var showMore = false;
-
-    showDialog(
-      context: context,
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-        title: const Text('New student'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                  controller: name,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                      labelText: 'Name (required)',
-                      border: OutlineInputBorder())),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: picked,
-                decoration: const InputDecoration(
-                    labelText: 'Class', border: OutlineInputBorder()),
-                items: classes
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                    .toList(),
-                onChanged: (v) => setDlg(() => picked = v),
-              ),
-              const SizedBox(height: 6),
-              TextButton.icon(
-                onPressed: () => setDlg(() => showMore = !showMore),
-                icon: Icon(showMore ? Icons.expand_less : Icons.expand_more,
-                    size: 18),
-                label: Text(showMore
-                    ? 'Hide the optional fields'
-                    : 'Optional: PIN and monthly fee'),
-              ),
-              if (showMore) ...[
-                TextField(
-                    controller: pin,
-                    decoration: const InputDecoration(
-                        labelText: 'PIN (blank = 1234)',
-                        border: OutlineInputBorder())),
-                const SizedBox(height: 10),
-                TextField(
-                    controller: fee,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                        labelText: 'Monthly fee (optional)',
-                        border: OutlineInputBorder())),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              if (name.text.trim().isEmpty) return;
-              // A plain length+1 reuses an id after any delete. Find the
-              // highest number actually in use instead.
-              var maxN = 0;
-              for (final x in _students) {
-                final m = RegExp(r'SNI-(\d+)')
-                    .firstMatch('${x['id'] ?? ''}');
-                final v = int.tryParse(m?.group(1) ?? '') ?? 0;
-                if (v > maxN) maxN = v;
-              }
-              final n = maxN + 1;
-              setState(() {
-                _students.add({
-                  'id': 'SNI-${n.toString().padLeft(3, '0')}',
-                  'name': name.text.trim(),
-                  'cls': picked ?? '',
-                  'pin': pin.text.trim().isEmpty ? '1234' : pin.text.trim(),
-                  'mfee': num.tryParse(fee.text) ?? 1200,
-                  'paidTotal': 0,
-                  'payments': [],
-                  'owner': '${widget.teacher['id'] ?? ''}',
-                });
-              });
-              _saveAll();
-              Navigator.pop(context);
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-      ),
-    );
+    _push(StudentFormScreen(
+        existing: null, db: _db, students: _students));
   }
 
   void _editStudentFull(int i) {
