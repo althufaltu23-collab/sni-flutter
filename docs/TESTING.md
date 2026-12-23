@@ -10,10 +10,10 @@ npm test           # runs all three suites
 
 | Suite | File | Assertions | Result |
 | --- | --- | --- | --- |
-| API / business logic | `tests/e2e.mjs` | 122 | **122 passed, 0 failed** |
-| Frontend rendering | `tests/frontend.mjs` | 66 | **66 passed, 0 failed** |
+| API / business logic | `tests/e2e.mjs` | 134 | **134 passed, 0 failed** |
+| Frontend rendering | `tests/frontend.mjs` | 77 | **77 passed, 0 failed** |
 | Static links, assets, SEO, secrets | `tests/static.mjs` | 25 | **25 passed, 0 failed** |
-| **Total** | | **213** | **all passing** |
+| **Total** | | **236** | **all passing** |
 
 ---
 
@@ -80,13 +80,23 @@ npm test           # runs all three suites
 - Notifications list, unread count, mark-all-read
 - Unknown API route → 404
 
+**Bulk menu import**
+- Owner imports several dishes at once → 200, counts reported
+- A category name that does not exist is created automatically
+- Imported dishes stay in the draft and are invisible publicly until Publish
+- Importing the same dish again updates it in place (no duplicate, price changed)
+- A dish with no resolvable category is skipped and the reason is reported
+- Customers cannot import (403); an empty payload is rejected (422)
+
 ## What the frontend suite covers (66 assertions)
 
 Each page is loaded into a real DOM (jsdom), its own ES module is executed against the live API
 handler, and the rendered result is asserted.
 
 - **Home**: featured dishes render, phone/WhatsApp bound from settings, testimonials stay hidden with no reviews, cart drawer present
-- **Menu**: 41 dish cards, 13 filter chips, "price on quotation" label present, category filter narrows to 3 desserts, search for "biryani" returns 2, add-to-selection stores the dish and updates the header count
+- **Menu**: 41 dish cards, 13 filter chips, "price on quotation" label present, every card shows an illustrated placeholder (`/assets/img/dishes/…`) until a photo is uploaded, category filter narrows to 3 desserts, search for "biryani" returns 2, add-to-selection stores the dish and updates the header count
+- **Cart drawer**: each row shows the dish image, name with veg/non-veg badge, description, per-plate price, quantity controls, line total and a remove link; the footer summarises portions and dishes; the drawer markup is intact
+- **Booking page**: selection rows carry the same detail (image, quantity controls, line total)
 - **Booking**: selection carried over from the cart, event types populated, date minimum set, invalid submit surfaces an error, valid submit shows a confirmation containing a booking reference and clears the cart
 - **Gallery**: honest empty state
 - **About / FAQ / Privacy / Terms / Contact / 404**: render with no runtime errors and bind the contact number
@@ -119,7 +129,8 @@ These were real defects caught by the suites, not cosmetic changes:
    forms would throw on submit in a real browser. All form field access now uses `form.elements.*`.
 2. **`/api/auth/me` always returned `user: null`.** The dispatcher only resolved the session for
    protected routes, so the portal and dashboard could never learn who was signed in.
-3. **Image and proof URLs 404'd.** Keys contain a slash (`img/…`, `proof/…`) and the router matched
+3. **The cart drawer lost its panel markup** during the full-detail cart refactor — the frontend suite failed on "drawer markup is intact" before it could ship.
+4. **Image and proof URLs 404'd.** Keys contain a slash (`img/…`, `proof/…`) and the router matched
    by segment count; both routes now match a trailing `/*` splat.
 
 ---

@@ -193,6 +193,12 @@ function clearGlobals() {
     'menu: quotation-only dishes show the right label',
     window.document.body.textContent.includes('Price on quotation'),
   );
+  const firstImage = window.document.querySelector('[data-dish-grid] .dish img');
+  check(
+    'menu: every dish shows an illustrated placeholder until a photo exists',
+    Boolean(firstImage) && firstImage.getAttribute('src').startsWith('/assets/img/dishes/'),
+    firstImage ? firstImage.getAttribute('src') : 'no image',
+  );
 
   // filter by category
   const chip = [...window.document.querySelectorAll('[data-chip]')].find((c) => c.textContent === 'Desserts');
@@ -221,6 +227,23 @@ function clearGlobals() {
     window.document.querySelector('[data-cart-count]').textContent === '1',
     window.document.querySelector('[data-cart-count]').textContent,
   );
+
+  // the drawer must show the full detail of every selected dish
+  window.document.querySelector('[data-open-cart]').click();
+  await waitFor(() => window.document.querySelectorAll('#cart-drawer .cart-line').length > 0);
+  const line = window.document.querySelector('#cart-drawer .cart-line');
+  check('cart: row shows the dish image', Boolean(line.querySelector('.cart-line__img')));
+  check('cart: row shows a description', Boolean(line.querySelector('.cart-line__desc')));
+  check('cart: row shows the per-plate price', line.textContent.includes('Price on quotation'));
+  check('cart: row shows a line total', Boolean(line.querySelector('.cart-line__total')));
+  check('cart: row has quantity controls', line.querySelectorAll('[data-qty]').length === 2);
+  check('cart: row has a remove control', Boolean(line.querySelector('[data-remove]')));
+  check(
+    'cart: footer summarises portions and dishes',
+    window.document.querySelector('[data-cart-summary-count]').textContent.includes('portion'),
+    window.document.querySelector('[data-cart-summary-count]').textContent,
+  );
+  check('cart: drawer markup is intact', Boolean(window.document.querySelector('#cart-drawer .drawer__panel .drawer__head')));
   await settle();
 }
 
@@ -237,6 +260,9 @@ function clearGlobals() {
   await waitFor(() => window.document.querySelectorAll('[data-selection] .cart-line').length > 0);
   check('booking: no runtime errors', errors.length === 0, errors.join(' | '));
   check('booking: selection is carried over from the menu', window.document.querySelectorAll('[data-selection] .cart-line').length === 1);
+  const bookingLine = window.document.querySelector('[data-selection] .cart-line');
+  check('booking: selection row shows the dish image', Boolean(bookingLine.querySelector('.cart-line__img')));
+  check('booking: selection row shows quantity controls', bookingLine.querySelectorAll('[data-qty]').length === 2);
   check(
     'booking: event types populated',
     window.document.querySelectorAll('#eventType option').length > 5,

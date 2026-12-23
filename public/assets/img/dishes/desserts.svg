@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Illustrated dish placeholder">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf8ef"/>
+      <stop offset="60%" stop-color="#eddfc6"/>
+      <stop offset="100%" stop-color="#e0cdaa"/>
+    </linearGradient>
+    <radialGradient id="glow5" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg5)"/>
+  <ellipse cx="240" cy="120" rx="200" ry="120" fill="url(#glow5)"/>
+  <g stroke="#5b1220" stroke-opacity="0.10" fill="none" stroke-width="1">
+    <circle cx="240" cy="150" r="128"/>
+    <circle cx="240" cy="150" r="112"/>
+  </g>
+  <ellipse cx="240" cy="176" rx="126" ry="86" fill="#fffdf9"/>
+  <ellipse cx="240" cy="176" rx="126" ry="86" fill="none" stroke="#c19a4b" stroke-width="2.5" stroke-opacity="0.75"/>
+  <ellipse cx="240" cy="176" rx="104" ry="68" fill="#fbf3e4" fill-opacity="0.6"/>
+  <path d="M184 170 h112 a56 56 0 0 1 -112 0 z" fill="#fffdf8" stroke="#c19a4b" stroke-width="2.5"/>
+  <ellipse cx="240" cy="170" rx="56" ry="16" fill="#a9673a" opacity="0.5"/>
+  <circle cx="218" cy="158" r="17" fill="#8d4a25"/>
+  <circle cx="214" cy="152" r="5" fill="#c07a45" opacity="0.8"/>
+  <circle cx="258" cy="152" r="17" fill="#8d4a25"/>
+  <circle cx="254" cy="146" r="5" fill="#c07a45" opacity="0.8"/>
+  <circle cx="240" cy="172" r="15" fill="#9c552b"/>
+  <path d="M196 178 q44 16 88 0" stroke="#c19a4b" stroke-width="2.5" fill="none" stroke-opacity="0.6"/>
+  <circle cx="282" cy="140" r="4" fill="#7c9a4a" opacity="0.8"/>
+</svg>

@@ -1,5 +1,5 @@
 import { api, esc, money, debounce } from './api.js';
-import { initSite, addToCart, getCart, updateQty } from './site.js';
+import { initSite, addToCart, getCart, updateQty, dishImage } from './site.js';
 
 const state = { menu: null, category: 'all', query: '' };
 
@@ -8,11 +8,7 @@ function dishCard(dish) {
   return `
     <article class="dish" data-dish="${esc(dish.id)}">
       <div class="dish__media">
-        ${
-          dish.image
-            ? `<img src="${esc(dish.image)}" alt="${esc(dish.name)}" loading="lazy" width="480" height="300">`
-            : `<span class="dish__placeholder" aria-hidden="true">${esc(dish.name.slice(0, 2))}</span>`
-        }
+        <img src="${esc(dishImage(dish))}" alt="${esc(dish.name)}" loading="lazy" width="480" height="300">
       </div>
       <div class="dish__body">
         <div class="dish__title">

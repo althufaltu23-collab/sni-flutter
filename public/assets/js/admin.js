@@ -43,6 +43,15 @@ function main() {
   return document.querySelector('#admin-main');
 }
 
+const ART_CATEGORIES = new Set([
+  'breakfast','snacks','starters','chaat','main-course','rice-biryani',
+  'indian-breads','desserts','beverages','live-counters','packages','custom-menu',
+]);
+
+function categoryArt(categoryId) {
+  return `/assets/img/dishes/${ART_CATEGORIES.has(categoryId) ? categoryId : 'default'}.svg`;
+}
+
 function statusPill(status) {
   return `<span class="status-pill status-pill--${esc(status)}">${esc(STATUS_LABELS[status] || status)}</span>`;
 }
@@ -668,6 +677,7 @@ async function renderMenu() {
       </div>
       <div class="row">
         <button class="btn btn--quiet btn--sm" type="button" data-add-dish>+ New dish</button>
+        <button class="btn btn--quiet btn--sm" type="button" data-import-menu>Bulk import</button>
         <button class="btn btn--quiet btn--sm" type="button" data-add-category>+ New category</button>
         <button class="btn btn--quiet btn--sm" type="button" data-preview>Preview</button>
         <button class="btn btn--primary btn--sm" type="button" data-publish ${
@@ -717,11 +727,9 @@ async function renderMenu() {
               <tbody>${dishes
                 .map(
                   (dish) => `<tr>
-                <td>${
-                  dish.imageKey
-                    ? `<img class="dish-thumb" src="/api/image/${esc(dish.imageKey)}" alt="" loading="lazy">`
-                    : '<div class="dish-thumb"></div>'
-                }</td>
+                <td><img class="dish-thumb" src="${
+                  dish.imageKey ? `/api/image/${esc(dish.imageKey)}` : esc(categoryArt(dish.categoryId))
+                }" alt="" loading="lazy"></td>
                 <td><strong>${esc(dish.name)}</strong>${
                   dish.placeholder ? ' <span class="badge badge--gold">Sample</span>' : ''
                 }<div class="small muted">${esc(dish.description || 'No description')}</div></td>
@@ -770,6 +778,8 @@ function bindMenuActions() {
   });
 
   root.querySelector('[data-add-dish]')?.addEventListener('click', () => openDishEditor(null));
+
+  root.querySelector('[data-import-menu]')?.addEventListener('click', () => openImportModal());
 
   root.querySelector('[data-add-category]')?.addEventListener('click', async () => {
     const name = window.prompt('New category name');
@@ -850,6 +860,82 @@ function bindMenuActions() {
         toast(err.message, 'bad');
       }
     });
+  });
+}
+
+function openImportModal() {
+  const categories = state.menu.categories
+    .slice()
+    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .map((c) => c.name)
+    .join(', ');
+
+  const body = `
+    <p class="small muted">
+      Paste your whole menu at once. One dish per line, columns separated by a vertical bar:
+    </p>
+    <pre class="small" style="background:var(--sand);padding:12px;border-radius:10px;overflow:auto">Category | Dish name | Price | Diet | Description
+Breakfast | Idli | 60 | veg | Steamed rice cakes
+Main Course | Chicken Curry | 180 | nonveg | Home style</pre>
+    <p class="small muted">
+      Price may be left empty for “price on quotation”. Diet is <span class="mono">veg</span>,
+      <span class="mono">nonveg</span> or empty. Existing dishes with the same name in the same
+      category are updated, not duplicated. A category that does not exist yet is created.
+    </p>
+    <p class="small muted">Known categories: ${esc(categories)}</p>
+    <div class="field mt-2">
+      <label for="import-text">Menu lines</label>
+      <textarea id="import-text" rows="10" placeholder="Category | Dish name | Price | Diet | Description"></textarea>
+      <span class="hint">Imports into the draft — press Publish afterwards to make it live.</span>
+    </div>`;
+
+  const foot = `<button class="btn btn--quiet btn--sm" type="button" data-modal-close>Cancel</button>
+    <button class="btn btn--primary btn--sm" type="button" data-run-import>Import into draft</button>`;
+
+  const root = openModal('Bulk import menu', body, foot);
+  root.querySelectorAll('[data-modal-close]').forEach((btn) => btn.addEventListener('click', closeModal));
+
+  root.querySelector('[data-run-import]').addEventListener('click', async () => {
+    const text = root.querySelector('#import-text').value;
+    const lines = text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const dishes = [];
+    for (const line of lines) {
+      const parts = line.split('|').map((part) => part.trim());
+      const [categoryName, name, price, diet, ...rest] = parts;
+      if (!name) continue;
+      const numeric = String(price || '').replace(/[^\d.]/g, '');
+      dishes.push({
+        categoryName: categoryName || '',
+        name,
+        price: numeric === '' ? null : Number(numeric),
+        diet: ['veg', 'nonveg'].includes((diet || '').toLowerCase()) ? diet.toLowerCase() : null,
+        description: rest.join(' | '),
+      });
+    }
+
+    if (!dishes.length) {
+      toast('Nothing to import — check the format', 'bad');
+      return;
+    }
+
+    const btn = root.querySelector('[data-run-import]');
+    btn.disabled = true;
+    try {
+      const result = await api('/api/admin/menu/import', { method: 'POST', body: { dishes } });
+      toast(`${result.added} added, ${result.updated} updated — now press Publish`, 'ok');
+      if (result.problems && result.problems.length) {
+        window.alert(`Skipped lines:\n${result.problems.join('\n')}`);
+      }
+      closeModal();
+      renderMenu();
+    } catch (err) {
+      toast(err.message, 'bad');
+      btn.disabled = false;
+    }
   });
 }
 

@@ -265,6 +265,57 @@ let dishId;
   await call('POST', '/api/admin/menu/publish', { cookie: ownerCookie });
 }
 
+// 15b. Bulk menu import
+{
+  const res = await call('POST', '/api/admin/menu/import', {
+    cookie: ownerCookie,
+    body: {
+      dishes: [
+        { categoryName: 'Breakfast', name: 'Imported Idli', price: 60, diet: 'veg', description: 'Imported from a menu card' },
+        { categoryName: 'Test Import Category', name: 'Imported Special', price: null, diet: null },
+      ],
+    },
+  });
+  eq('bulk import returns 200', res.status, 200);
+  eq('bulk import adds both dishes', res.data.added, 2);
+  check(
+    'bulk import creates an unknown category',
+    res.data.menu.categories.some((c) => c.name === 'Test Import Category'),
+  );
+
+  const publicMenu = await call('GET', '/api/menu');
+  check(
+    'imported dishes stay in the draft until publish',
+    !publicMenu.data.dishes.some((d) => d.name === 'Imported Idli'),
+  );
+
+  const again = await call('POST', '/api/admin/menu/import', {
+    cookie: ownerCookie,
+    body: { dishes: [{ categoryName: 'Breakfast', name: 'Imported Idli', price: 75, diet: 'veg' }] },
+  });
+  eq('re-import updates instead of duplicating', again.data.updated, 1);
+  eq('re-import adds nothing new', again.data.added, 0);
+  const imported = again.data.menu.dishes.filter((d) => d.name === 'Imported Idli');
+  eq('re-import leaves one copy of the dish', imported.length, 1);
+  eq('re-import updates the price', imported[0].price, 75);
+
+  const forbidden = await call('POST', '/api/admin/menu/import', {
+    cookie: customerCookie,
+    body: { dishes: [{ name: 'Sneaky Dish' }] },
+  });
+  eq('customer cannot bulk import', forbidden.status, 403);
+
+  const empty = await call('POST', '/api/admin/menu/import', { cookie: ownerCookie, body: { dishes: [] } });
+  eq('empty import is rejected', empty.status, 422);
+
+  const noCategory = await call('POST', '/api/admin/menu/import', {
+    cookie: ownerCookie,
+    body: { dishes: [{ name: 'Orphan Dish' }] },
+  });
+  eq('dish without a category is skipped', noCategory.data.skipped, 1);
+  check('skipped dish reports the reason', String(noCategory.data.problems.join(' ')).includes('Orphan Dish'));
+}
+
 // 16. Booking validation
 {
   const res = await call('POST', '/api/bookings', {

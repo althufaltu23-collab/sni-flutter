@@ -1034,6 +1034,106 @@ route('POST', '/admin/menu/publish', 'owner', async ({ user, data: s }) => {
   return ok({ publishedAt: live.publishedAt, menu: live });
 });
 
+/**
+ * Bulk import — paste a whole menu in one go.
+ * Body: { dishes: [{ name, categoryId?, categoryName?, price?, diet?, description?,
+ *                    ingredients?, allergens?, available?, featured? }] }
+ * Dishes are merged by (category + name): existing dishes are updated in place,
+ * new ones are added. Import writes to the draft, so nothing is public until the
+ * owner presses Publish.
+ */
+route('POST', '/admin/menu/import', 'owner', async ({ body, data: s }) => {
+  const incoming = Array.isArray(body.dishes) ? body.dishes.slice(0, 1000) : [];
+  if (!incoming.length) return fail(422, 'Provide at least one dish to import.');
+  const draft = await readMenu(s, { draft: true });
+
+  const slugify = (value) =>
+    String(value)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40);
+
+  let added = 0;
+  let updated = 0;
+  let skipped = 0;
+  const problems = [];
+
+  for (const raw of incoming) {
+    const name = clean(raw.name, 100);
+    if (name.length < 2) {
+      skipped += 1;
+      continue;
+    }
+
+    // Resolve the category: by id, by name, or create it.
+    let categoryId = clean(raw.categoryId, 60);
+    const categoryName = clean(raw.categoryName, 60);
+    if (!draft.categories.some((c) => c.id === categoryId)) {
+      const byName = categoryName
+        ? draft.categories.find((c) => c.name.toLowerCase() === categoryName.toLowerCase())
+        : null;
+      if (byName) {
+        categoryId = byName.id;
+      } else if (categoryName) {
+        const id = slugify(categoryName) || shortId('cat-');
+        if (!draft.categories.some((c) => c.id === id)) {
+          draft.categories.push({ id, name: categoryName, order: draft.categories.length + 1 });
+        }
+        categoryId = id;
+      } else {
+        problems.push(`${name}: no matching category`);
+        skipped += 1;
+        continue;
+      }
+    }
+
+    const price =
+      raw.price === null || raw.price === undefined || raw.price === ''
+        ? null
+        : Math.max(0, round2(toNumber(raw.price, 0)));
+    const diet = ['veg', 'nonveg'].includes(raw.diet) ? raw.diet : null;
+    const existing = draft.dishes.find(
+      (d) => d.categoryId === categoryId && d.name.toLowerCase() === name.toLowerCase(),
+    );
+
+    if (existing) {
+      existing.price = price;
+      existing.diet = diet;
+      if (raw.description !== undefined) existing.description = clean(raw.description, 600);
+      if (raw.ingredients !== undefined) existing.ingredients = clean(raw.ingredients, 600);
+      if (raw.allergens !== undefined) existing.allergens = clean(raw.allergens, 400);
+      if (raw.available !== undefined) existing.available = Boolean(raw.available);
+      if (raw.featured !== undefined) existing.featured = Boolean(raw.featured);
+      existing.placeholder = false;
+      existing.updatedAt = nowISO();
+      updated += 1;
+    } else {
+      draft.dishes.push({
+        id: id('dsh_'),
+        name,
+        categoryId,
+        description: clean(raw.description, 600),
+        ingredients: clean(raw.ingredients, 600),
+        allergens: clean(raw.allergens, 400),
+        diet,
+        price,
+        available: raw.available === undefined ? true : Boolean(raw.available),
+        featured: Boolean(raw.featured),
+        imageKey: clean(raw.imageKey, 120),
+        order: draft.dishes.filter((d) => d.categoryId === categoryId).length + 1,
+        placeholder: false,
+        createdAt: nowISO(),
+        updatedAt: nowISO(),
+      });
+      added += 1;
+    }
+  }
+
+  await saveMenu(s, draft);
+  return ok({ added, updated, skipped, problems, menu: draft }, added || updated ? 200 : 422);
+});
+
 route('GET', '/admin/menu/preview', 'owner', async ({ data: s }) => {
   const draft = await readMenu(s, { draft: true });
   return ok({

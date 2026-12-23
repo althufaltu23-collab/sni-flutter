@@ -1,5 +1,5 @@
 import { api, esc, money, toast } from './api.js';
-import { initSite, getCart, updateQty, removeFromCart, clearCart, cartTotals } from './site.js';
+import { initSite, getCart, updateQty, removeFromCart, clearCart, cartTotals, cartLineHTML } from './site.js';
 
 const EVENT_TYPES = [
   'Wedding',
@@ -31,27 +31,7 @@ function renderSelection() {
   if (emptyHost) emptyHost.hidden = true;
   if (submitBtn) submitBtn.disabled = false;
 
-  host.innerHTML = cart
-    .map(
-      (item) => `
-    <div class="cart-line">
-      <div class="cart-line__body">
-        <div class="cart-line__name">${esc(item.name)}</div>
-        <div class="cart-line__meta">${
-          typeof item.price === 'number' ? `${money(item.price)} per plate` : 'Price on quotation'
-        }</div>
-      </div>
-      <div class="qty" role="group" aria-label="Quantity for ${esc(item.name)}">
-        <button type="button" data-qty="-1" data-id="${esc(item.dishId)}" aria-label="Decrease">−</button>
-        <span>${item.qty}</span>
-        <button type="button" data-qty="1" data-id="${esc(item.dishId)}" aria-label="Increase">+</button>
-      </div>
-      <button class="icon-btn" type="button" data-remove="${esc(item.dishId)}" aria-label="Remove ${esc(
-        item.name,
-      )}">×</button>
-    </div>`,
-    )
-    .join('');
+  host.innerHTML = cart.map((item) => cartLineHTML(item, { context: 'booking' })).join('');
 
   host.querySelectorAll('[data-qty]').forEach((btn) => {
     btn.addEventListener('click', () => {

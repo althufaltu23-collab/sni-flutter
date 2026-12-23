@@ -3,6 +3,86 @@ import { api, esc, money, toast } from './api.js';
 
 const CART_KEY = 'rmc_cart_v1';
 
+/* --------------------------------- art --------------------------------- */
+
+// Illustrated placeholders shipped with the site (one per category). They are
+// drawings, not photographs — a dish shows its real photo as soon as the owner
+// uploads one.
+const ART_CATEGORIES = new Set([
+  'breakfast',
+  'snacks',
+  'starters',
+  'chaat',
+  'main-course',
+  'rice-biryani',
+  'indian-breads',
+  'desserts',
+  'beverages',
+  'live-counters',
+  'packages',
+  'custom-menu',
+]);
+
+export function dishArt(dish) {
+  const category = dish && dish.categoryId ? String(dish.categoryId) : '';
+  return `/assets/img/dishes/${ART_CATEGORIES.has(category) ? category : 'default'}.svg`;
+}
+
+export function dishImage(dish) {
+  if (dish && dish.image) return dish.image;
+  return dishArt(dish);
+}
+
+function dietBadge(diet) {
+  if (diet === 'veg') return '<span class="badge badge--veg">Veg</span>';
+  if (diet === 'nonveg') return '<span class="badge badge--nonveg">Non-veg</span>';
+  return '';
+}
+
+function priceLabel(item) {
+  if (typeof item.price === 'number') return `${money(item.price)} / plate`;
+  return 'Price on quotation';
+}
+
+function lineTotal(item) {
+  if (typeof item.price !== 'number') return 'On quotation';
+  return money(item.price * item.qty);
+}
+
+/** One full-detail cart row, used by the drawer and the booking page. */
+export function cartLineHTML(item, { context = 'cart' } = {}) {
+  return `
+    <div class="cart-line" data-line="${esc(item.dishId)}">
+      <img class="cart-line__img" src="${esc(
+        dishImage(item),
+      )}" alt="" width="64" height="64" loading="lazy">
+      <div class="cart-line__body">
+        <div class="cart-line__name">${esc(item.name)} ${dietBadge(item.diet)}</div>
+        ${
+          item.description
+            ? `<p class="cart-line__desc">${esc(item.description)}</p>`
+            : '<p class="cart-line__desc muted">Details will be confirmed in your quotation.</p>'
+        }
+        <div class="cart-line__meta">${priceLabel(item)}</div>
+        <div class="cart-line__controls">
+          <div class="qty" role="group" aria-label="Quantity for ${esc(item.name)}">
+            <button type="button" data-qty="-1" data-id="${esc(item.dishId)}" aria-label="Decrease quantity of ${esc(
+              item.name,
+            )}">−</button>
+            <span>${item.qty}</span>
+            <button type="button" data-qty="1" data-id="${esc(item.dishId)}" aria-label="Increase quantity of ${esc(
+              item.name,
+            )}">+</button>
+          </div>
+          <span class="cart-line__total">${lineTotal(item)}</span>
+          <button class="link-btn" type="button" data-remove="${esc(item.dishId)}" aria-label="Remove ${esc(
+            item.name,
+          )} from your selection">Remove</button>
+        </div>
+      </div>
+    </div>`;
+}
+
 /* --------------------------------- cart --------------------------------- */
 
 export function getCart() {
@@ -31,6 +111,9 @@ export function addToCart(dish, qty = 1) {
       name: dish.name,
       price: typeof dish.price === 'number' ? dish.price : null,
       categoryId: dish.categoryId,
+      description: dish.description || '',
+      diet: dish.diet || null,
+      image: dish.image || '',
       qty,
     });
   setCart(cart);
@@ -88,6 +171,9 @@ function buildDrawer() {
       </div>
       <div class="drawer__body" data-cart-body></div>
       <div class="drawer__foot">
+        <div class="spread">
+          <span class="small muted" data-cart-summary-count></span>
+        </div>
         <div class="totals"><span data-cart-summary-label>Items</span><strong data-cart-total>₹0</strong></div>
         <p class="small muted" data-cart-note hidden style="margin:0"></p>
         <a class="btn btn--primary btn--block" href="/booking.html">Continue to booking</a>
@@ -124,35 +210,21 @@ export function renderCart() {
         <a class="btn btn--ghost btn--sm" href="/menu.html">Open the menu</a>
       </div>`;
   } else {
-    body.innerHTML = cart
-      .map(
-        (item) => `
-      <div class="cart-line">
-        <div class="cart-line__body">
-          <div class="cart-line__name">${esc(item.name)}</div>
-          <div class="cart-line__meta">${
-            typeof item.price === 'number' ? `${money(item.price)} per plate` : 'Price on quotation'
-          }</div>
-        </div>
-        <div class="qty" role="group" aria-label="Quantity for ${esc(item.name)}">
-          <button type="button" data-qty="-1" data-id="${esc(item.dishId)}" aria-label="Decrease">−</button>
-          <span>${item.qty}</span>
-          <button type="button" data-qty="1" data-id="${esc(item.dishId)}" aria-label="Increase">+</button>
-        </div>
-        <button class="icon-btn" type="button" data-remove="${esc(item.dishId)}" aria-label="Remove ${esc(
-          item.name,
-        )}">×</button>
-      </div>`,
-      )
-      .join('');
+    body.innerHTML = cart.map((item) => cartLineHTML(item)).join('');
   }
 
   const totals = cartTotals(cart);
   const totalEl = document.querySelector('[data-cart-total]');
   const labelEl = document.querySelector('[data-cart-summary-label]');
   const noteEl = document.querySelector('[data-cart-note]');
+  const countEl = document.querySelector('[data-cart-summary-count]');
   if (totalEl) totalEl.textContent = totals.hasPriced ? money(totals.pricedTotal) : 'On quotation';
   if (labelEl) labelEl.textContent = totals.hasPriced ? 'Estimated subtotal' : 'Dishes selected';
+  if (countEl) {
+    countEl.textContent = `${totals.count} ${totals.count === 1 ? 'portion' : 'portions'} · ${totals.lines} ${
+      totals.lines === 1 ? 'dish' : 'dishes'
+    }`;
+  }
   if (noteEl) {
     if (totals.hasQuotationOnly) {
       noteEl.hidden = false;
@@ -307,11 +379,7 @@ async function loadFeatured(host) {
         (dish) => `
       <article class="dish reveal">
         <div class="dish__media">
-          ${
-            dish.image
-              ? `<img src="${esc(dish.image)}" alt="${esc(dish.name)}" loading="lazy" width="480" height="300">`
-              : `<span class="dish__placeholder">${esc(dish.name.slice(0, 2))}</span>`
-          }
+          <img src="${esc(dishImage(dish))}" alt="${esc(dish.name)}" loading="lazy" width="480" height="300">
         </div>
         <div class="dish__body">
           <div class="dish__title"><h3>${esc(dish.name)}</h3>${
