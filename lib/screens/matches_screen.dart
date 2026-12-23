@@ -215,6 +215,26 @@ class MatchCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (match.status == 'live' || match.status == 'upcoming') ...<Widget>[
+                const SizedBox(height: 8),
+                Row(
+                  children: <Widget>[
+                    const Icon(Icons.play_circle_outline,
+                        size: 15, color: AppColors.pitch),
+                    const SizedBox(width: 5),
+                    Text(
+                      match.innings.isEmpty
+                          ? 'Tap to set up and start'
+                          : 'Tap to resume',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.pitch,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

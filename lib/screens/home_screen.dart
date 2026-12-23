@@ -26,7 +26,10 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final live = state.matches.where((m) => m.status == 'live').toList();
+    final resumable = state.matches
+        .where((m) => m.status == 'live' || m.status == 'upcoming')
+        .toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final recent = List<Match>.from(state.matches)
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
@@ -191,14 +194,14 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            if (live.isNotEmpty) ...<Widget>[
+            if (resumable.isNotEmpty) ...<Widget>[
               const SizedBox(height: 22),
               const Text(
-                'Live Now',
+                'Resume match',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
-              for (final m in live)
+              for (final m in resumable.take(3))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _LiveMatchCard(match: m),
@@ -309,7 +312,12 @@ class _LiveMatchCard extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const Pill(text: 'LIVE', color: AppColors.danger),
+                  Pill(
+                    text: match.status == 'live' ? 'LIVE' : 'NOT STARTED',
+                    color: match.status == 'live'
+                        ? AppColors.danger
+                        : AppColors.gold,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -348,7 +356,9 @@ class _LiveMatchCard extends StatelessWidget {
                 ),
               const SizedBox(height: 6),
               Text(
-                'Tap to continue scoring',
+                match.innings.isEmpty
+                    ? 'Tap to set up the toss and start'
+                    : 'Tap to resume from where you stopped',
                 style: TextStyle(
                   fontSize: 11.5,
                   color: AppColors.pitch.withOpacity(0.9),

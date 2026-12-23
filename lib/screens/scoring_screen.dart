@@ -24,6 +24,34 @@ class _ScoringScreenState extends State<ScoringScreen> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _resumeCheck());
+  }
+
+  /// If the app was closed right after a wicket or at the end of an over, the
+  /// innings is left without a batter or a bowler. Ask for them straight away
+  /// so the user can carry on from where the match stopped.
+  Future<void> _resumeCheck() async {
+    if (!mounted) return;
+    final state = AppScope.of(context);
+    final match = state.match(widget.matchId);
+    if (match == null || match.innings.isEmpty) return;
+    if (match.status == 'completed' || match.status == 'abandoned') return;
+    final inn = match.innings.last;
+    if (inn.isComplete) return;
+    if (inn.bowlerId.isEmpty) {
+      await _pickBowler(match, inn);
+      if (!mounted) return;
+    }
+    if (inn.strikerId.isEmpty || inn.nonStrikerId.isEmpty) {
+      await _pickNewBatter(match, inn);
+      if (!mounted) return;
+    }
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final match = state.match(widget.matchId);
