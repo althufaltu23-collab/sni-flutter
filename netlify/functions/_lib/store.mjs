@@ -13,7 +13,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const IS_NETLIFY = process.env.NETLIFY === 'true';
+// Netlify only sets NETLIFY="true" while a build is running. A deployed
+// function does not receive it, so detection must not rely on it alone:
+// deployed functions do get SITE_ID (and run inside a Lambda sandbox), while a
+// local run or the test harness gets neither.
+const IS_NETLIFY = Boolean(
+  process.env.NETLIFY === 'true' ||
+    process.env.SITE_ID ||
+    process.env.NETLIFY_BLOBS_CONTEXT ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME,
+);
 const LOCAL_ROOT = process.env.LOCAL_STORE_DIR || path.join(process.cwd(), '.local-data');
 
 function encKey(key) {

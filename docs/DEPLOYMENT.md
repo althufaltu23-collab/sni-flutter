@@ -149,6 +149,7 @@ and keep a copy of your original photographs.
 | Owner login says "Email or password is incorrect" | `OWNER_EMAIL`/`OWNER_PASSWORD` are not set on the deployed site, or were changed after the account was created — set them and redeploy. |
 | Changes in the dashboard do not appear on the site | Menu edits are drafts. Press **Publish changes**. |
 | Uploads fail with 413 | The image is larger than 4 MB. Resize it. |
+| API returns 500 "Something went wrong" on the live site but works locally | The function is falling back to the local filesystem store. It must run with `SITE_ID` present (Netlify sets it automatically) so it uses Netlify Blobs. Redeploy after any change to `netlify/functions/_lib/store.mjs`. |
 | Emails never arrive | `RESEND_API_KEY` is unset, or the from-address is not a verified sender. |
 | Everyone sees a Netlify login page | Team SSO protection is on (step 3). |
 | Customers cannot see their booking | They must sign in with the same email used on the booking, or use `/track.html` with reference + mobile. |
