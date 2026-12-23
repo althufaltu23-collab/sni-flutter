@@ -32,6 +32,15 @@ class _Bucket {
 }
 
 const _buckets = <_Bucket>[
+  _Bucket('Suggestions', 'suggestions', false, 'text', 'name'),
+  _Bucket('Messages', 'messages', false, 'text', 'name'),
+  _Bucket('Library', 'library', false, 'title', 'sid'),
+  _Bucket('Health Records', 'health', false, 'title', 'sid'),
+  _Bucket('Transport', 'transport', false, 'title', 'route'),
+  _Bucket('Online Exams', 'onlineExams', true, 'title', 'subj'),
+  _Bucket('Syllabus', 'syllabus', false, 'title', 'subj'),
+  _Bucket('Exams', 'exams', false, 'title', 'subj'),
+  _Bucket('Receipts', 'receipts', false, 'sid', 'amt'),
   _Bucket('Classes', 'classes', false, 'name', ''),
   _Bucket('Staff', 'teachers', false, 'name', 'subj'),
   _Bucket('Students', 'students', false, 'name', 'cls'),
