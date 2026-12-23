@@ -845,9 +845,15 @@ class _AdminCalendarScreenState extends State<AdminCalendarScreen> {
       .map((e) => Map<String, dynamic>.from(e))
       .toList();
 
-  Future<void> _save() => Store.update('content', (d) {
-        d['holidays'] = _h;
-      });
+  Future<void> _save() async {
+    final ok = await Store.update('content', (d) {
+      d['holidays'] = _h;
+    });
+    if (ok) {
+      Notify.cls(null, 'Holiday list updated',
+          'The holiday calendar has been updated. Open Calendar to see the dates.');
+    }
+  }
 
   void _add() {
     final t = TextEditingController();
@@ -967,9 +973,15 @@ class _AdminQuizScreenState extends State<AdminQuizScreen> {
       .map((e) => Map<String, dynamic>.from(e))
       .toList();
 
-  Future<void> _save() => Store.update('content', (d) {
-        d['quizzes'] = _q;
-      });
+  Future<void> _save() async {
+    final ok = await Store.update('content', (d) {
+      d['quizzes'] = _q;
+    });
+    if (ok) {
+      Notify.cls(null, 'New quiz added',
+          'A new quiz has been added. Open Quiz to attempt it.');
+    }
+  }
 
   void _add() {
     final title = TextEditingController();
