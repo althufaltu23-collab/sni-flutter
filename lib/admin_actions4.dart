@@ -23,11 +23,31 @@ class _StaffScreenState extends State<StaffScreen> {
       .toList();
   bool _busy = false;
 
+  /// Saves the staff list and then re-reads it from the server.
+  ///
+  /// This used to write `_t` straight back. `_t` was copied once when the
+  /// screen opened, so it went stale: a teacher who had just been deleted came
+  /// back, and other teachers were wiped. Now the document is re-read first
+  /// and only the teachers key is replaced, then the screen is reloaded from
+  /// what the server actually holds.
   Future<void> _save() async {
     setState(() => _busy = true);
-    final data = Map<String, dynamic>.from(await Api.loadAll());
-    data['teachers'] = _t;
-    final ok = await Services.save('institute', data);
+    final mine = _t.map((e) => Map<String, dynamic>.from(e)).toList();
+    final ok = await Store.update('institute', (d) {
+      d['teachers'] = mine;
+    });
+    // Always re-read, so the list on screen is the list on the server.
+    try {
+      final fresh = await Api.loadAll();
+      if (mounted) {
+        setState(() {
+          _t = ((fresh['teachers'] as List?) ?? [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        });
+      }
+    } catch (_) {}
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -102,9 +122,19 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
   Future<void> _save() async {
     setState(() => _busy = true);
-    final data = Map<String, dynamic>.from(await Api.loadAll());
-    data['classes'] = _c;
-    final ok = await Services.save('institute', data);
+    // Re-read and replace only the classes key. Writing the whole document
+    // from the list copied when this screen opened is what made a deleted
+    // item reappear.
+    final mine = List<String>.from(_c);
+    final ok = await Store.update('institute', (d) {
+      d['classes'] = mine;
+    });
+    try {
+      final fresh = await Api.loadAll();
+      if (mounted && fresh['classes'] is List) {
+        setState(() => _c = ((fresh['classes'] as List) ?? []).map((e) => '$e').toList());
+      }
+    } catch (_) {}
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
