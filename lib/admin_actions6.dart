@@ -147,10 +147,11 @@ class _AdminCctvScreenState extends State<AdminCctvScreen> {
   late List<Map<String, dynamic>> _l = (((widget.db['v2'] as Map?)?['cctv']) as List? ?? [])
     .whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
   Future<void> _save() async {
-    final data = Map<String,dynamic>.from(widget.db);
-    final v2 = Map<String,dynamic>.from((data['v2'] as Map?) ?? {});
-    v2['cctv'] = _l; data['v2'] = v2;
-    final ok = await Services.save('content', data);
+    final ok = await Store.update('content', (data) {
+      final v2 = Map<String, dynamic>.from((data['v2'] as Map?) ?? {});
+      v2['cctv'] = _l;
+      data['v2'] = v2;
+    });
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Saved':'Could not save'), behavior: SnackBarBehavior.floating));
   }
@@ -792,14 +793,30 @@ class _AdminSheetsScreenState extends State<AdminSheetsScreen> {
   final _m = TextEditingController();
   Future<void> _save() async {
     if (_t.text.trim().isEmpty) return;
-    final data = Map<String,dynamic>.from(widget.db);
-    final v2 = Map<String,dynamic>.from((data['v2'] as Map?) ?? {});
-    final list = List<dynamic>.from((v2['evaluated'] as List?) ?? []);
-    list.insert(0, {'title':_t.text.trim(),'subject':_s.text.trim(),'marks':_m.text.trim(),'date':_d()});
-    v2['evaluated'] = list; data['v2'] = v2;
-    final ok = await Services.save('content', data);
+    final row = {
+      'id': 'EV${DateTime.now().millisecondsSinceEpoch}',
+      'title': _t.text.trim(),
+      'subject': _s.text.trim(),
+      'marks': _m.text.trim(),
+      'cls': 'all',
+    };
+    // Read fresh and append, instead of writing back the copy taken when this
+    // screen opened.
+    final ok = await Store.update('content', (data) {
+      final v2 = Map<String, dynamic>.from((data['v2'] as Map?) ?? {});
+      final list = List<dynamic>.from((v2['evaluated'] as List?) ?? []);
+      list.insert(0, row);
+      v2['evaluated'] = list;
+      data['v2'] = v2;
+    });
+    if (ok) {
+      Notify.cls(null, 'Answer sheet published',
+          'An evaluated answer sheet has been published. Open Evaluated Sheets to see it.');
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Sheet added':'Could not save'), behavior: SnackBarBehavior.floating));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'Sheet added' : 'Could not save'),
+        behavior: SnackBarBehavior.floating));
     if (ok) Navigator.pop(context, true);
   }
   @override
