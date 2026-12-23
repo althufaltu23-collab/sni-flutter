@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'session.dart';
 import 'main_admin.dart';
 import 'theme.dart';
+import 'notify.dart';
 import 'ui.dart';
 import 'services.dart';
 import 'theme_live.dart';
@@ -197,6 +198,10 @@ class _AdminLiveScreenState extends State<AdminLiveScreen> {
     final list = List<dynamic>.from((v2['live'] as List?) ?? []);
     list.insert(0, {'title':_t.text.trim(),'subject':_s.text.trim(),'link':_l.text.trim(),'date':_d()});
     v2['live'] = list; data['v2'] = v2;
+    // Every publish that a student can see tells them, so nothing lands
+    // silently. This one is the live class link.
+    Notify.cls(null, 'Live class started',
+        'A live class link has been added. Open Live Classes to join.');
     final ok = await Services.save('content', data);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Live class created':'Could not save'), behavior: SnackBarBehavior.floating));
@@ -694,6 +699,8 @@ class _AdminOnlineExamScreenState extends State<AdminOnlineExamScreen> {
     final list = List<dynamic>.from((v2['onlineExams'] as List?) ?? []);
     list.insert(0, {'title':_t.text.trim(),'subject':_s.text.trim(),'link':_l.text.trim(),'date':_d()});
     v2['onlineExams'] = list; data['v2'] = v2;
+    Notify.cls(null, 'New online exam',
+        'A new online test has been published. Open Online Exams to attempt it.');
     final ok = await Services.save('content', data);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok?'Exam created':'Could not save'), behavior: SnackBarBehavior.floating));
