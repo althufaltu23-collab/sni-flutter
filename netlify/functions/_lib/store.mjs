@@ -125,6 +125,63 @@ class LocalStore {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Cloudflare KV adapter (used when the Worker passes its KV binding)  */
+/* ------------------------------------------------------------------ */
+
+let kvBinding = null;
+
+export function setKvStore(kv) {
+  kvBinding = kv;
+}
+
+class KvStore {
+  constructor(kv, name) {
+    this.kv = kv;
+    this.prefix = `${name}:`;
+  }
+
+  _key(key) {
+    return `${this.prefix}${key}`;
+  }
+
+  async get(key, { type = 'text' } = {}) {
+    const value = await this.kv.get(this._key(key), type === 'text' ? 'text' : type);
+    return value === null || value === undefined ? null : value;
+  }
+
+  async getWithMetadata(key, { type = 'text' } = {}) {
+    const result = await this.kv.getWithMetadata(this._key(key), type === 'text' ? 'text' : type);
+    if (!result || result.value === null || result.value === undefined) return null;
+    return { data: result.value, metadata: result.metadata || {}, etag: '"kv"' };
+  }
+
+  async set(key, value, { metadata } = {}) {
+    let body = value;
+    if (value instanceof ArrayBuffer) body = value;
+    else if (ArrayBuffer.isView(value)) body = value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+    else if (typeof value !== 'string') body = String(value);
+    await this.kv.put(this._key(key), body, metadata ? { metadata } : undefined);
+    return { modified: true };
+  }
+
+  async setJSON(key, value, opts = {}) {
+    return this.set(key, JSON.stringify(value), opts);
+  }
+
+  async delete(key) {
+    await this.kv.delete(this._key(key));
+  }
+
+  async list({ prefix = '' } = {}) {
+    const result = await this.kv.list({ prefix: this._key(prefix) });
+    return {
+      blobs: (result.keys || []).map((entry) => ({ key: entry.name.slice(this.prefix.length) })),
+      cursor: result.cursor,
+    };
+  }
+}
+
 let blobsModule = null;
 
 async function remoteStore(name) {
@@ -138,8 +195,11 @@ const cache = new Map();
 
 export async function store(name) {
   if (!cache.has(name)) {
-    const s = IS_NETLIFY ? await remoteStore(name) : new LocalStore(name);
-    cache.set(name, s);
+    let instance;
+    if (kvBinding) instance = new KvStore(kvBinding, name);
+    else if (IS_NETLIFY) instance = await remoteStore(name);
+    else instance = new LocalStore(name);
+    cache.set(name, instance);
   }
   return cache.get(name);
 }

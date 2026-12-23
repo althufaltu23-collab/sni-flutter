@@ -10,20 +10,49 @@ const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 /* Passwords                                                          */
 /* ------------------------------------------------------------------ */
 
-export function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
-  return `scrypt$${salt}$${hash}`;
+// PBKDF2-SHA256 through Web Crypto: available in Node 20, in Netlify Functions
+// and in Cloudflare Workers, unlike node:crypto's scryptSync.
+const PBKDF2_ITERATIONS = 120000;
+const PBKDF2_LENGTH = 32;
+
+function toHex(bytes) {
+  return Array.from(new Uint8Array(bytes))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
-export function verifyPassword(password, stored) {
+function fromHex(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+
+async function pbkdf2(password, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+    key,
+    PBKDF2_LENGTH * 8,
+  );
+  return new Uint8Array(bits);
+}
+
+export async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${toHex(hash)}`;
+}
+
+export async function verifyPassword(password, stored) {
   if (!stored || typeof stored !== 'string') return false;
-  const [scheme, salt, hash] = stored.split('$');
-  if (scheme !== 'scrypt' || !salt || !hash) return false;
-  const candidate = crypto.scryptSync(String(password), salt, 64);
-  const expected = Buffer.from(hash, 'hex');
+  const [scheme, iterations, salt, hash] = stored.split('$');
+  if (scheme !== 'pbkdf2' || !iterations || !salt || !hash) return false;
+  const candidate = await pbkdf2(password, fromHex(salt), Number(iterations));
+  const expected = fromHex(hash);
   if (candidate.length !== expected.length) return false;
-  return crypto.timingSafeEqual(candidate, expected);
+  let diff = 0;
+  for (let i = 0; i < candidate.length; i += 1) diff |= candidate[i] ^ expected[i];
+  return diff === 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -57,7 +86,7 @@ export async function createUser(s, { email, password, name, mobile = '', role =
     name: String(name || '').slice(0, 80),
     mobile: String(mobile || '').slice(0, 20),
     role,
-    passwordHash: hashPassword(password),
+    passwordHash: await hashPassword(password),
     createdAt: nowISO(),
     updatedAt: nowISO(),
   };
@@ -95,7 +124,7 @@ export async function ensureOwnerAccount(s, email, password) {
 
   const existing = await getUserByEmail(s, ownerEmail);
   if (existing) {
-    if (!verifyPassword(password, existing.passwordHash)) return { ok: false, reason: 'bad_credentials' };
+    if (!(await verifyPassword(password, existing.passwordHash))) return { ok: false, reason: 'bad_credentials' };
     if (existing.role !== 'owner') {
       existing.role = 'owner';
       await saveUser(s, existing);

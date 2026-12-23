@@ -479,7 +479,7 @@ route('POST', '/auth/login', 'none', async ({ req, body, data: s, context }) => 
   }
 
   const user = await A.getUserByEmail(s, email);
-  if (!user || !A.verifyPassword(password, user.passwordHash)) {
+  if (!user || !(await A.verifyPassword(password, user.passwordHash))) {
     await throttle.recordFailure();
     return fail(401, 'Email or password is incorrect.');
   }
