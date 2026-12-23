@@ -313,8 +313,9 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
     if (widget.existing != null) {
       final m = widget.existing!;
       m.name = _matchName.text.trim();
-      m.teamAId = _teamAId;
-      m.teamBId = _teamBId;
+      m.teamAId = _teamAId.trim().isEmpty ? makeId('ta') : _teamAId;
+      m.teamBId = _teamBId.trim().isEmpty ? makeId('tb') : _teamBId;
+      m.normalizeTeams();
       m.teamAName = nameA;
       m.teamBName = nameB;
       m.teamAPlayers = _teamAPlayers;
@@ -329,8 +330,8 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
 
     final match = Match(
       name: _matchName.text.trim(),
-      teamAId: _teamAId,
-      teamBId: _teamBId,
+      teamAId: _teamAId.trim().isEmpty ? makeId('ta') : _teamAId,
+      teamBId: _teamBId.trim().isEmpty ? makeId('tb') : _teamBId,
       teamAName: nameA,
       teamBName: nameB,
       teamAPlayers: _teamAPlayers,

@@ -190,7 +190,7 @@ class ScorecardScreen extends StatelessWidget {
     AppState state,
   ) {
     final st = InningsStats.compute(inn, match.settings);
-    final teamName = state.teamNameMap[inn.battingTeamId] ?? 'Team';
+    final teamName = state.teamNameIn(match, inn.battingTeamId);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -402,7 +402,7 @@ class ScorecardScreen extends StatelessWidget {
     for (final inn in match.innings) {
       final st = InningsStats.compute(inn, match.settings);
       series.add(st.worm);
-      labels.add(state.teamNameMap[inn.battingTeamId] ?? 'Team');
+      labels.add(state.teamNameIn(match, inn.battingTeamId));
     }
 
     final angles = <int>[];
@@ -523,7 +523,7 @@ class ScorecardScreen extends StatelessWidget {
       'Team B': match.teamBName,
       'Toss': match.tossDecision.isEmpty
           ? ''
-          : '${state.teamNameMap[match.tossWinnerId] ?? ''} won, chose to ${match.tossDecision.toLowerCase()}',
+          : '${state.teamNameIn(match, match.tossWinnerId)} won, chose to ${match.tossDecision.toLowerCase()}',
     };
 
     return ListView(

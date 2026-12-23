@@ -332,7 +332,7 @@ class _LiveMatchCard extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          state.teamNameMap[inn.battingTeamId] ?? 'Team',
+                          state.teamNameIn(match, inn.battingTeamId),
                           style: const TextStyle(fontSize: 12.5),
                         ),
                       ),
@@ -459,7 +459,7 @@ class MatchTile extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            state.teamNameMap[inn.battingTeamId] ?? 'Team',
+                            state.teamNameIn(match, inn.battingTeamId),
                             style: const TextStyle(fontSize: 12),
                           ),
                         ),

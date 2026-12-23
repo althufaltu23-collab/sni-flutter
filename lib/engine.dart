@@ -122,6 +122,7 @@ class InningsStats {
 
       stats.runs += ball.totalRuns;
       stats.overRuns[overIndex] += ball.totalRuns;
+      if (ball.totalRuns == 0 && ball.isLegalDelivery) stats.dots++;
       stats.batRuns += ball.batterRuns;
 
       if (ball.extraType == 'wide') {
@@ -232,7 +233,10 @@ class MatchEngine {
   static int squadSize(Match match, String teamId) {
     if (teamId == match.teamAId) return match.teamAPlayers.length;
     if (teamId == match.teamBId) return match.teamBPlayers.length;
-    return 0;
+    // Safety net for older saved matches with blank team ids.
+    return match.teamAPlayers.length > match.teamBPlayers.length
+        ? match.teamAPlayers.length
+        : match.teamBPlayers.length;
   }
 
   static Innings? currentInnings(Match match) {

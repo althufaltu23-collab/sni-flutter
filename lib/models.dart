@@ -400,6 +400,7 @@ class BallEvent {
   int get rotationRuns {
     if (extraType == 'penalty') return 0;
     if (extraType == 'bye' || extraType == 'legbye') return extraRuns;
+    if (extraType == 'wide') return extraRuns > 1 ? extraRuns - 1 : 0;
     return runsBat;
   }
 
@@ -578,6 +579,25 @@ class Match {
 
   String get displayName =>
       name.trim().isNotEmpty ? name.trim() : '$teamAName vs $teamBName';
+
+  /// Matches made by typing team names used to end up with empty team ids.
+  /// Every "which squad is this?" check then matched the wrong team, so the
+  /// bowler picker offered the batting side. Give such matches stable ids and
+  /// repair their innings once, on load.
+  void normalizeTeams() {
+    final aWasEmpty = teamAId.trim().isEmpty;
+    final bWasEmpty = teamBId.trim().isEmpty;
+    if (aWasEmpty) teamAId = '${id}_A';
+    if (bWasEmpty) teamBId = '${id}_B';
+    if (!aWasEmpty && !bWasEmpty) return;
+    for (final inn in innings) {
+      if (inn.battingTeamId.trim().isNotEmpty) continue;
+      final openedForA = inn.battingOrder.isNotEmpty &&
+          teamAPlayers.contains(inn.battingOrder.first);
+      inn.battingTeamId = openedForA ? teamAId : teamBId;
+      inn.bowlingTeamId = openedForA ? teamBId : teamAId;
+    }
+  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,

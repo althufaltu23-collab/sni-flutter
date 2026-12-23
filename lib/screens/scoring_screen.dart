@@ -44,10 +44,10 @@ class _ScoringScreenState extends State<ScoringScreen> {
     final ballsLeft = MatchEngine.ballsRemaining(match);
     final rrr = MatchEngine.requiredRunRate(match);
 
-    final battingName = state.teamNameMap[inn.battingTeamId] ?? 'Batting';
-    final bowlingName = state.teamNameMap[inn.bowlingTeamId] ?? 'Bowling';
+    final battingName = state.teamNameIn(match, inn.battingTeamId);
+    final bowlingName = state.teamNameIn(match, inn.bowlingTeamId);
 
-    final thisOver = _thisOverBalls(inn);
+    final thisOver = _thisOverBalls(inn, match);
 
     return Scaffold(
       appBar: AppBar(
@@ -139,7 +139,31 @@ class _ScoringScreenState extends State<ScoringScreen> {
             const SizedBox(height: 10),
             _bowlerCard(match, inn, st, state),
             const SizedBox(height: 10),
-            _pad(match, inn),
+            if (inn.isComplete && match.innings.length == 1)
+              SectionCard(
+                title: 'Innings complete',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '$battingName scored ${st.runs}/${st.wickets} '
+                      'in ${st.oversText} overs.',
+                      style: const TextStyle(fontSize: 12.5),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await _askSecondInnings(match);
+                        if (mounted) setState(() {});
+                      },
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: const Text('Start 2nd innings'),
+                    ),
+                  ],
+                ),
+              )
+            else
+              _pad(match, inn),
             const SizedBox(height: 10),
             _commentaryCard(inn, match, state),
           ],
@@ -694,8 +718,10 @@ class _ScoringScreenState extends State<ScoringScreen> {
   }
 
   // --------------------------------------------------------------- actions
-  List<BallEvent> _thisOverBalls(Innings inn) {
-    final bpo = 6;
+  List<BallEvent> _thisOverBalls(Innings inn, Match match) {
+    final bpo = match.settings.ballsPerOver <= 0
+        ? 6
+        : match.settings.ballsPerOver;
     final legal = inn.balls.where((b) => b.isLegalDelivery).length;
     final overStart = legal ~/ bpo * bpo;
     final list = <BallEvent>[];
@@ -1099,7 +1125,8 @@ class _ScoringScreenState extends State<ScoringScreen> {
         await _askSecondInnings(match);
       } else {
         match.status = 'completed';
-        match.resultText = MatchEngine.buildResult(match, state.teamNameMap);
+        match.resultText =
+            MatchEngine.buildResult(match, state.matchTeamNames(match));
         await state.updateMatch(match);
         if (mounted) _showResult(match);
       }
@@ -1346,14 +1373,16 @@ class _ScoringScreenState extends State<ScoringScreen> {
           await _askSecondInnings(match);
         } else {
           match.status = 'completed';
-          match.resultText = MatchEngine.buildResult(match, state.teamNameMap);
+          match.resultText =
+              MatchEngine.buildResult(match, state.matchTeamNames(match));
           await state.updateMatch(match);
         }
         if (mounted) setState(() {});
         break;
       case 'endmatch':
         match.status = 'completed';
-        match.resultText = MatchEngine.buildResult(match, state.teamNameMap);
+        match.resultText =
+              MatchEngine.buildResult(match, state.matchTeamNames(match));
         await state.updateMatch(match);
         if (mounted) {
           setState(() {});

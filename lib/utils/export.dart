@@ -31,7 +31,7 @@ class ExportService {
     for (var i = 0; i < match.innings.length; i++) {
       final inn = match.innings[i];
       final st = InningsStats.compute(inn, match.settings);
-      final name = state.teamNameMap[inn.battingTeamId] ?? 'Team';
+      final name = state.teamNameIn(match, inn.battingTeamId);
       b.writeln('$name: ${st.runs}/${st.wickets} (${st.oversText} ov)');
     }
     if (match.resultText.isNotEmpty) {
@@ -48,7 +48,7 @@ class ExportService {
     b.writeln('Innings,Player,Runs,Balls,Fours,Sixes,StrikeRate,HowOut,Bowler,Fielder');
     for (final inn in match.innings) {
       final st = InningsStats.compute(inn, match.settings);
-      final teamName = state.teamNameMap[inn.battingTeamId] ?? 'Team';
+      final teamName = state.teamNameIn(match, inn.battingTeamId);
       for (final id in inn.battingOrder) {
         final bat = st.batters[id];
         if (bat == null || !bat.batted) continue;
@@ -70,7 +70,7 @@ class ExportService {
     b.writeln('Innings,Bowler,Overs,Balls,Runs,Wickets,Economy,Wides,NoBalls,Maidens');
     for (final inn in match.innings) {
       final st = InningsStats.compute(inn, match.settings);
-      final teamName = state.teamNameMap[inn.bowlingTeamId] ?? 'Team';
+      final teamName = state.teamNameIn(match, inn.bowlingTeamId);
       for (final id in inn.bowlingOrder) {
         final bw = st.bowlers[id];
         if (bw == null || !bw.bowled) continue;
@@ -100,8 +100,8 @@ class ExportService {
 
   static Future<File> buildScorecardPdf(Match match, AppState state) async {
     final doc = pw.Document();
-    final teamA = state.teamNameMap[match.teamAId] ?? match.teamAName;
-    final teamB = state.teamNameMap[match.teamBId] ?? match.teamBName;
+    final teamA = match.teamAName;
+    final teamB = match.teamBName;
 
     doc.addPage(
       pw.MultiPage(
@@ -142,7 +142,7 @@ class ExportService {
           for (var i = 0; i < match.innings.length; i++) {
             final inn = match.innings[i];
             final st = InningsStats.compute(inn, match.settings);
-            final batting = state.teamNameMap[inn.battingTeamId] ?? 'Team';
+            final batting = state.teamNameIn(match, inn.battingTeamId);
             widgets.add(
               pw.Container(
                 margin: const pw.EdgeInsets.only(top: 8, bottom: 6),

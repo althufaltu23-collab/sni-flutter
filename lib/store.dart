@@ -129,6 +129,19 @@ class AppState extends ChangeNotifier {
         for (final t in teams) t.id: t.name,
       };
 
+  /// Names for the two sides of one match, even when the teams were typed in
+  /// by hand and never saved as a Team.
+  Map<String, String> matchTeamNames(Match m) => <String, String>{
+        m.teamAId: m.teamAName,
+        m.teamBId: m.teamBName,
+      };
+
+  String teamNameIn(Match m, String teamId) {
+    if (teamId == m.teamAId) return m.teamAName;
+    if (teamId == m.teamBId) return m.teamBName;
+    return teamNameMap[teamId] ?? 'Team';
+  }
+
   List<Player> playersOfTeam(String teamId) {
     final t = team(teamId);
     if (t == null) return <Player>[];
@@ -459,7 +472,9 @@ class AppState extends ChangeNotifier {
           teams.add(Team.fromJson(Map<String, dynamic>.from(e as Map)));
         }
         for (final e in (map['matches'] as List? ?? <dynamic>[])) {
-          matches.add(Match.fromJson(Map<String, dynamic>.from(e as Map)));
+          final m = Match.fromJson(Map<String, dynamic>.from(e as Map));
+          m.normalizeTeams();
+          matches.add(m);
         }
         for (final e in (map['tournaments'] as List? ?? <dynamic>[])) {
           tournaments.add(
@@ -516,7 +531,9 @@ class AppState extends ChangeNotifier {
         teams.add(Team.fromJson(Map<String, dynamic>.from(e as Map)));
       }
       for (final e in (map['matches'] as List? ?? <dynamic>[])) {
-        matches.add(Match.fromJson(Map<String, dynamic>.from(e as Map)));
+        final m = Match.fromJson(Map<String, dynamic>.from(e as Map));
+        m.normalizeTeams();
+        matches.add(m);
       }
       for (final e in (map['tournaments'] as List? ?? <dynamic>[])) {
         tournaments.add(Tournament.fromJson(Map<String, dynamic>.from(e as Map)));
