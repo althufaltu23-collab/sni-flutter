@@ -52,6 +52,46 @@ class LocViewScreen extends StatelessWidget {
     }).toList();
   }
 
+
+  /// Opens the day's walk on Google Maps as a full path, so the office sees
+  /// the route the child actually took, not just one pin.
+  Future<void> _openFullRoute() async {
+    final pts = _points();
+    if (pts.isEmpty) {
+      await launchUrl(
+          Uri.parse('https://www.google.com/maps/search/?api=1&query='
+              '${student['lastLat']},${student['lastLng']}'),
+          mode: LaunchMode.externalApplication);
+      return;
+    }
+    // Google Maps takes origin, destination and up to 8 waypoints.
+    final origin = pts.first;
+    final dest = pts.last;
+    final mid = pts.length > 2
+        ? pts.sublist(1, pts.length - 1).take(8).join('|')
+        : '';
+    final uri = Uri.parse('https://www.google.com/maps/dir/?api=1'
+        '&origin=$origin&destination=$dest'
+        '${mid.isEmpty ? '' : '&waypoints=$mid'}'
+        '&travelmode=driving');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  /// Every stored point of today's route as "lat,lng", oldest first.
+  List<String> _points() {
+    final raw = (student['route'] as List?) ?? [];
+    final out = <String>[];
+    for (final r in raw) {
+      if (r is! Map) continue;
+      final la = ((r['lat'] ?? r['latitude']) as num?)?.toDouble();
+      final ln = ((r['lng'] ?? r['longitude']) as num?)?.toDouble();
+      if (la == null || ln == null) continue;
+      if (la == 0 && ln == 0) continue;
+      out.add('$la,$ln');
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final lat = (student['lastLat'] as num?)?.toDouble();
@@ -111,6 +151,15 @@ class LocViewScreen extends StatelessWidget {
                   mode: LaunchMode.externalApplication),
               icon: const Icon(Icons.directions_rounded, size: 18),
               label: const Text('Directions'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _openFullRoute,
+              icon: const Icon(Icons.route_rounded, size: 18),
+              label: const Text('See the whole route on the map'),
             ),
           ),
           const SizedBox(height: 16),
