@@ -1,6 +1,6 @@
 # Cloudflare Workers deployment (alternative to Netlify).
 # Build: npm run build:worker   Deploy: npx wrangler deploy
-name = "sni-flutter"  # must match the Git-linked Worker in Cloudflare
+name = "ranjith-modi-catering"
 main = "cloudflare/worker.mjs"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
