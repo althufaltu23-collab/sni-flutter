@@ -12,7 +12,7 @@ const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
 // PBKDF2-SHA256 through Web Crypto: available in Node 20, in Netlify Functions
 // and in Cloudflare Workers, unlike node:crypto's scryptSync.
-const PBKDF2_ITERATIONS = 120000;
+const PBKDF2_ITERATIONS = 100000; // Workers caps PBKDF2 at 100000 iterations
 const PBKDF2_LENGTH = 32;
 
 // Web Crypto (globalThis.crypto) exists in Node 20, Netlify Functions and
