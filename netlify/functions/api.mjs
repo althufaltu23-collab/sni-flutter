@@ -18,9 +18,9 @@ import { env } from './_lib/env.mjs';
  *    owner or the customer who owns the booking.
  *  - No secret ever reaches the browser: only PUBLIC_* style data is returned.
  */
-import { randomBytes } from 'node:crypto';
 import { store, listAll, listJSON, STORES } from './_lib/store.mjs';
 import * as A from './_lib/auth.mjs';
+import { randomToken } from './_lib/auth.mjs';
 import {
   ok,
   fail,
@@ -505,7 +505,7 @@ route('GET', '/auth/google/start', 'none', async ({ query }) => {
   const clientSecret = env('GOOGLE_CLIENT_SECRET');
   if (!clientId || !clientSecret) return fail(503, 'Google sign-in is not configured yet.');
 
-  const state = randomBytes(16).toString('base64url');
+  const state = randomToken(16);
   const next = clean(query.get('next'), 120) || '/portal.html';
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.searchParams.set('client_id', clientId);
@@ -572,7 +572,7 @@ route('GET', '/auth/google/callback', 'none', async ({ req, query, data: s }) =>
   if (!user) {
     user = await A.createUser(s, {
       email,
-      password: randomBytes(24).toString('hex'),
+      password: randomToken(24),
       name: clean(payload.name, 80) || email.split('@')[0],
       role: 'customer',
     });

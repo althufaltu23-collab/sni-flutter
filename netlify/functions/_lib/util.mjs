@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 export const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -20,12 +20,22 @@ export function ok(data = {}, status = 200, extraHeaders = {}) {
   return json({ ok: true, ...data }, status, extraHeaders);
 }
 
+const webcrypto = globalThis.crypto;
+
+function randomHex(bytes) {
+  const buf = new Uint8Array(bytes);
+  webcrypto.getRandomValues(buf);
+  return Array.from(buf)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export function id(prefix = '') {
-  return `${prefix}${crypto.randomUUID()}`;
+  return `${prefix}${webcrypto.randomUUID()}`;
 }
 
 export function shortId(prefix = '') {
-  return `${prefix}${crypto.randomBytes(8).toString('hex')}`;
+  return `${prefix}${randomHex(8)}`;
 }
 
 /** Booking reference like RMC-261223-4F7A */
@@ -33,7 +43,7 @@ export function bookingRef(date = new Date()) {
   const y = String(date.getUTCFullYear()).slice(2);
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
-  return `RMC-${y}${m}${d}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  return `RMC-${y}${m}${d}-${randomHex(2).toUpperCase()}`;
 }
 
 export function nowISO() {
@@ -41,7 +51,7 @@ export function nowISO() {
 }
 
 export function sha256(value) {
-  return crypto.createHash('sha256').update(String(value)).digest('hex');
+  return createHash('sha256').update(String(value)).digest('hex');
 }
 
 export function clean(value, max = 500) {

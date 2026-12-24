@@ -8,9 +8,6 @@ function env(name, fallback = void 0) {
   return fromProcess === void 0 ? fallback : fromProcess;
 }
 
-// netlify/functions/api.mjs
-import { randomBytes } from "node:crypto";
-
 // netlify/functions/_lib/store.mjs
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -188,11 +185,8 @@ var STORES = {
   uploads: "rmc-uploads"
 };
 
-// netlify/functions/_lib/auth.mjs
-import crypto2 from "node:crypto";
-
 // netlify/functions/_lib/util.mjs
-import crypto from "node:crypto";
+import { createHash } from "node:crypto";
 var JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store"
@@ -209,23 +203,29 @@ function fail(status, message, details) {
 function ok(data2 = {}, status = 200, extraHeaders = {}) {
   return json({ ok: true, ...data2 }, status, extraHeaders);
 }
+var webcrypto = globalThis.crypto;
+function randomHex(bytes) {
+  const buf = new Uint8Array(bytes);
+  webcrypto.getRandomValues(buf);
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 function id(prefix = "") {
-  return `${prefix}${crypto.randomUUID()}`;
+  return `${prefix}${webcrypto.randomUUID()}`;
 }
 function shortId(prefix = "") {
-  return `${prefix}${crypto.randomBytes(8).toString("hex")}`;
+  return `${prefix}${randomHex(8)}`;
 }
 function bookingRef(date = /* @__PURE__ */ new Date()) {
   const y = String(date.getUTCFullYear()).slice(2);
   const m = String(date.getUTCMonth() + 1).padStart(2, "0");
   const d = String(date.getUTCDate()).padStart(2, "0");
-  return `RMC-${y}${m}${d}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+  return `RMC-${y}${m}${d}-${randomHex(2).toUpperCase()}`;
 }
 function nowISO() {
   return (/* @__PURE__ */ new Date()).toISOString();
 }
 function sha256(value) {
-  return crypto.createHash("sha256").update(String(value)).digest("hex");
+  return createHash("sha256").update(String(value)).digest("hex");
 }
 function clean(value, max = 500) {
   if (value === void 0 || value === null) return "";
@@ -298,6 +298,20 @@ var MAX_ATTEMPTS = 8;
 var ATTEMPT_WINDOW_MS = 15 * 60 * 1e3;
 var PBKDF2_ITERATIONS = 12e4;
 var PBKDF2_LENGTH = 32;
+var webcrypto2 = globalThis.crypto;
+function randomToken(bytes = 32) {
+  const buf = new Uint8Array(bytes);
+  webcrypto2.getRandomValues(buf);
+  let binary = "";
+  for (const byte of buf) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
 function toHex(bytes) {
   return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -307,8 +321,8 @@ function fromHex(hex) {
   return out;
 }
 async function pbkdf2(password, saltBytes, iterations) {
-  const key = await crypto2.subtle.importKey("raw", new TextEncoder().encode(String(password)), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto2.subtle.deriveBits(
+  const key = await webcrypto2.subtle.importKey("raw", new TextEncoder().encode(String(password)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await webcrypto2.subtle.deriveBits(
     { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
     key,
     PBKDF2_LENGTH * 8
@@ -316,7 +330,7 @@ async function pbkdf2(password, saltBytes, iterations) {
   return new Uint8Array(bits);
 }
 async function hashPassword(password) {
-  const salt = crypto2.getRandomValues(new Uint8Array(16));
+  const salt = webcrypto2.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
   return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${toHex(hash)}`;
 }
@@ -389,7 +403,7 @@ async function ensureOwnerAccount(s, email, password) {
   const expected = String(env("OWNER_PASSWORD"));
   const a = Buffer.from(candidate);
   const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto2.timingSafeEqual(a, b)) return { ok: false, reason: "bad_credentials" };
+  if (a.length !== b.length || !safeEqual(a, b)) return { ok: false, reason: "bad_credentials" };
   const user = await createUser(s, {
     email: ownerEmail2,
     password: expected,
@@ -399,7 +413,7 @@ async function ensureOwnerAccount(s, email, password) {
   return { ok: true, user, created: true };
 }
 async function createSession(s, user) {
-  const token = crypto2.randomBytes(32).toString("base64url");
+  const token = randomToken(32);
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1e3;
   await s.setJSON(`session/${sha256(token)}`, {
     userId: user.id,
@@ -1092,7 +1106,7 @@ route("GET", "/auth/google/start", "none", async ({ query }) => {
   const clientId = env("GOOGLE_CLIENT_ID");
   const clientSecret = env("GOOGLE_CLIENT_SECRET");
   if (!clientId || !clientSecret) return fail(503, "Google sign-in is not configured yet.");
-  const state = randomBytes(16).toString("base64url");
+  const state = randomToken(16);
   const next = clean(query.get("next"), 120) || "/portal.html";
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", clientId);
@@ -1152,7 +1166,7 @@ route("GET", "/auth/google/callback", "none", async ({ req, query, data: s }) =>
   if (!user) {
     user = await createUser(s, {
       email,
-      password: randomBytes(24).toString("hex"),
+      password: randomToken(24),
       name: clean(payload.name, 80) || email.split("@")[0],
       role: "customer"
     });

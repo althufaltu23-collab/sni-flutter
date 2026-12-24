@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import { sha256, nowISO, id, cleanEmail } from './util.mjs';
 import { env } from './env.mjs';
 
@@ -16,6 +15,26 @@ const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const PBKDF2_ITERATIONS = 120000;
 const PBKDF2_LENGTH = 32;
 
+// Web Crypto (globalThis.crypto) exists in Node 20, Netlify Functions and
+// Cloudflare Workers. node:crypto in Workers does not expose .subtle, so the
+// global is used deliberately.
+const webcrypto = globalThis.crypto;
+
+export function randomToken(bytes = 32) {
+  const buf = new Uint8Array(bytes);
+  webcrypto.getRandomValues(buf);
+  let binary = '';
+  for (const byte of buf) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 function toHex(bytes) {
   return Array.from(new Uint8Array(bytes))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -29,8 +48,8 @@ function fromHex(hex) {
 }
 
 async function pbkdf2(password, saltBytes, iterations) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
+  const key = await webcrypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await webcrypto.subtle.deriveBits(
     { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
     key,
     PBKDF2_LENGTH * 8,
@@ -39,7 +58,7 @@ async function pbkdf2(password, saltBytes, iterations) {
 }
 
 export async function hashPassword(password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const salt = webcrypto.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
   return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${toHex(hash)}`;
 }
@@ -138,7 +157,7 @@ export async function ensureOwnerAccount(s, email, password) {
   const expected = String(env('OWNER_PASSWORD'));
   const a = Buffer.from(candidate);
   const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return { ok: false, reason: 'bad_credentials' };
+  if (a.length !== b.length || !safeEqual(a, b)) return { ok: false, reason: 'bad_credentials' };
 
   const user = await createUser(s, {
     email: ownerEmail,
@@ -154,7 +173,7 @@ export async function ensureOwnerAccount(s, email, password) {
 /* ------------------------------------------------------------------ */
 
 export async function createSession(s, user) {
-  const token = crypto.randomBytes(32).toString('base64url');
+  const token = randomToken(32);
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   await s.setJSON(`session/${sha256(token)}`, {
     userId: user.id,
