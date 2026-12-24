@@ -1,3 +1,4 @@
+import { env } from './_lib/env.mjs';
 /**
  * Ranjith Modi Catering & Food Service - API
  *
@@ -141,7 +142,7 @@ function publicSettings(settings) {
     upiId: s.upiId,
     bank: s.bank,
     testimonials: s.testimonials || [],
-    googleAuth: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    googleAuth: Boolean(env('GOOGLE_CLIENT_ID') && env('GOOGLE_CLIENT_SECRET')),
   };
 }
 
@@ -495,13 +496,13 @@ route('POST', '/auth/login', 'none', async ({ req, body, data: s, context }) => 
 /* ---------------- Google sign-in (optional) ---------------- */
 
 function googleRedirectUri() {
-  const base = (process.env.PUBLIC_SITE_URL || 'https://sni-flutter.aryansjha14.workers.dev').replace(/\/$/, '');
+  const base = (env('PUBLIC_SITE_URL') || 'https://sni-flutter.aryansjha14.workers.dev').replace(/\/$/, '');
   return `${base}/api/auth/google/callback`;
 }
 
 route('GET', '/auth/google/start', 'none', async ({ query }) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = env('GOOGLE_CLIENT_ID');
+  const clientSecret = env('GOOGLE_CLIENT_SECRET');
   if (!clientId || !clientSecret) return fail(503, 'Google sign-in is not configured yet.');
 
   const state = randomBytes(16).toString('base64url');
@@ -525,8 +526,8 @@ route('GET', '/auth/google/start', 'none', async ({ query }) => {
 });
 
 route('GET', '/auth/google/callback', 'none', async ({ req, query, data: s }) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = env('GOOGLE_CLIENT_ID');
+  const clientSecret = env('GOOGLE_CLIENT_SECRET');
   if (!clientId || !clientSecret) return fail(503, 'Google sign-in is not configured yet.');
 
   const code = clean(query.get('code'), 500);
@@ -1504,7 +1505,7 @@ export default async (req, context) => {
     });
   }
 
-  const extraOrigins = (process.env.EXTRA_ALLOWED_ORIGINS || '')
+  const extraOrigins = (env('EXTRA_ALLOWED_ORIGINS') || '')
     .split(',')
     .map((v) => v.trim())
     .filter(Boolean);

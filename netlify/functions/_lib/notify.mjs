@@ -1,4 +1,5 @@
 import { id, nowISO, clean } from './util.mjs';
+import { env } from './env.mjs';
 
 /**
  * Notifications are always recorded in the database so the owner sees them in
@@ -23,18 +24,18 @@ export async function notify(s, data) {
     email: { attempted: false, sent: false, skipped: true, reason: 'not_configured' },
   };
 
-  if (data.emailTo && process.env.RESEND_API_KEY) {
+  if (data.emailTo && env('RESEND_API_KEY')) {
     record.email.attempted = true;
     record.email.skipped = false;
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-          authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          authorization: `Bearer ${env('RESEND_API_KEY')}`,
           'content-type': 'application/json',
         },
         body: JSON.stringify({
-          from: process.env.NOTIFY_FROM_EMAIL || 'bookings@example.com',
+          from: env('NOTIFY_FROM_EMAIL') || 'bookings@example.com',
           to: [data.emailTo],
           subject: record.title,
           text: record.body,
@@ -53,7 +54,7 @@ export async function notify(s, data) {
 }
 
 export function ownerEmail() {
-  return process.env.OWNER_NOTIFY_EMAIL || process.env.OWNER_EMAIL || '';
+  return env('OWNER_NOTIFY_EMAIL') || env('OWNER_EMAIL') || '';
 }
 
 export function whatsappLink(number, message) {

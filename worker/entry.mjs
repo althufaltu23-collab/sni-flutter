@@ -17,6 +17,9 @@ function decode(base64) {
 
 export default {
   async fetch(request, env) {
+    // Cloudflare passes configuration on `env`; the app reads it through
+    // _lib/env.mjs, which checks this object first.
+    globalThis.__RMC_ENV = env;
     if (env && env.RMC_KV) setKvStore(env.RMC_KV);
 
     const url = new URL(request.url);

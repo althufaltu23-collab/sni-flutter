@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import { sha256, nowISO, id, cleanEmail } from './util.mjs';
+import { env } from './env.mjs';
 
 const SESSION_COOKIE = 'rmc_session';
-const SESSION_DAYS = Number(process.env.SESSION_DAYS || 7);
+const SESSION_DAYS = Number(env('SESSION_DAYS') || 7);
 const MAX_ATTEMPTS = 8;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -110,7 +111,7 @@ export function publicUser(user) {
 /* ------------------------------------------------------------------ */
 
 export function ownerConfigured() {
-  return Boolean(process.env.OWNER_EMAIL && process.env.OWNER_PASSWORD);
+  return Boolean(env('OWNER_EMAIL') && env('OWNER_PASSWORD'));
 }
 
 /**
@@ -119,8 +120,8 @@ export function ownerConfigured() {
  * only as a scrypt hash; the plain value never touches the database.
  */
 export async function ensureOwnerAccount(s, email, password) {
-  const ownerEmail = cleanEmail(process.env.OWNER_EMAIL);
-  if (!ownerEmail || !process.env.OWNER_PASSWORD) return { ok: false, reason: 'not_configured' };
+  const ownerEmail = cleanEmail(env('OWNER_EMAIL'));
+  if (!ownerEmail || !env('OWNER_PASSWORD')) return { ok: false, reason: 'not_configured' };
 
   const existing = await getUserByEmail(s, ownerEmail);
   if (existing) {
@@ -134,7 +135,7 @@ export async function ensureOwnerAccount(s, email, password) {
 
   if (cleanEmail(email) !== ownerEmail) return { ok: false, reason: 'bad_credentials' };
   const candidate = String(password || '');
-  const expected = String(process.env.OWNER_PASSWORD);
+  const expected = String(env('OWNER_PASSWORD'));
   const a = Buffer.from(candidate);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return { ok: false, reason: 'bad_credentials' };

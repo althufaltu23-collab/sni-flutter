@@ -1,5 +1,13 @@
 // Ranjith Modi Catering - Cloudflare Worker build. Generated, do not edit.
 
+// netlify/functions/_lib/env.mjs
+function env(name, fallback = void 0) {
+  const fromWorker = globalThis.__RMC_ENV;
+  if (fromWorker && fromWorker[name] !== void 0 && fromWorker[name] !== null) return fromWorker[name];
+  const fromProcess = typeof process !== "undefined" && process.env ? process.env[name] : void 0;
+  return fromProcess === void 0 ? fallback : fromProcess;
+}
+
 // netlify/functions/api.mjs
 import { randomBytes } from "node:crypto";
 
@@ -285,7 +293,7 @@ function sameOrigin(req, extraOrigins = []) {
 
 // netlify/functions/_lib/auth.mjs
 var SESSION_COOKIE = "rmc_session";
-var SESSION_DAYS = Number(process.env.SESSION_DAYS || 7);
+var SESSION_DAYS = Number(env("SESSION_DAYS") || 7);
 var MAX_ATTEMPTS = 8;
 var ATTEMPT_WINDOW_MS = 15 * 60 * 1e3;
 var PBKDF2_ITERATIONS = 12e4;
@@ -365,8 +373,8 @@ function publicUser(user) {
   };
 }
 async function ensureOwnerAccount(s, email, password) {
-  const ownerEmail2 = cleanEmail(process.env.OWNER_EMAIL);
-  if (!ownerEmail2 || !process.env.OWNER_PASSWORD) return { ok: false, reason: "not_configured" };
+  const ownerEmail2 = cleanEmail(env("OWNER_EMAIL"));
+  if (!ownerEmail2 || !env("OWNER_PASSWORD")) return { ok: false, reason: "not_configured" };
   const existing = await getUserByEmail(s, ownerEmail2);
   if (existing) {
     if (!await verifyPassword(password, existing.passwordHash)) return { ok: false, reason: "bad_credentials" };
@@ -378,7 +386,7 @@ async function ensureOwnerAccount(s, email, password) {
   }
   if (cleanEmail(email) !== ownerEmail2) return { ok: false, reason: "bad_credentials" };
   const candidate = String(password || "");
-  const expected = String(process.env.OWNER_PASSWORD);
+  const expected = String(env("OWNER_PASSWORD"));
   const a = Buffer.from(candidate);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !crypto2.timingSafeEqual(a, b)) return { ok: false, reason: "bad_credentials" };
@@ -468,18 +476,18 @@ async function notify(s, data2) {
     createdAt: nowISO(),
     email: { attempted: false, sent: false, skipped: true, reason: "not_configured" }
   };
-  if (data2.emailTo && process.env.RESEND_API_KEY) {
+  if (data2.emailTo && env("RESEND_API_KEY")) {
     record.email.attempted = true;
     record.email.skipped = false;
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          authorization: `Bearer ${env("RESEND_API_KEY")}`,
           "content-type": "application/json"
         },
         body: JSON.stringify({
-          from: process.env.NOTIFY_FROM_EMAIL || "bookings@example.com",
+          from: env("NOTIFY_FROM_EMAIL") || "bookings@example.com",
           to: [data2.emailTo],
           subject: record.title,
           text: record.body
@@ -496,7 +504,7 @@ async function notify(s, data2) {
   return record;
 }
 function ownerEmail() {
-  return process.env.OWNER_NOTIFY_EMAIL || process.env.OWNER_EMAIL || "";
+  return env("OWNER_NOTIFY_EMAIL") || env("OWNER_EMAIL") || "";
 }
 function whatsappLink(number, message) {
   const digits = String(number || "").replace(/[^\d]/g, "");
@@ -665,7 +673,7 @@ function defaultSettings() {
     phoneSecondary: "8002349639",
     phoneCard: "8583892931",
     // the number printed on the menu card
-    whatsapp: process.env.PUBLIC_WHATSAPP_NUMBER || "919620795869",
+    whatsapp: env("PUBLIC_WHATSAPP_NUMBER") || "919620795869",
     email: "",
     serviceAreas: ["Bengaluru", "Bengaluru Urban", "Whitefield", "Electronic City", "Indiranagar", "Jayanagar", "Hebbal", "Yeshwanthpur"],
     advancePercent: 50,
@@ -780,7 +788,7 @@ function publicSettings(settings) {
     upiId: s.upiId,
     bank: s.bank,
     testimonials: s.testimonials || [],
-    googleAuth: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+    googleAuth: Boolean(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"))
   };
 }
 function quoteTotals(input, guestsFallback = 0) {
@@ -1077,12 +1085,12 @@ route("POST", "/auth/login", "none", async ({ req, body, data: s, context }) => 
   return withCookie(ok({ user: publicUser(user) }), sessionCookie(token));
 });
 function googleRedirectUri() {
-  const base = (process.env.PUBLIC_SITE_URL || "https://sni-flutter.aryansjha14.workers.dev").replace(/\/$/, "");
+  const base = (env("PUBLIC_SITE_URL") || "https://sni-flutter.aryansjha14.workers.dev").replace(/\/$/, "");
   return `${base}/api/auth/google/callback`;
 }
 route("GET", "/auth/google/start", "none", async ({ query }) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = env("GOOGLE_CLIENT_ID");
+  const clientSecret = env("GOOGLE_CLIENT_SECRET");
   if (!clientId || !clientSecret) return fail(503, "Google sign-in is not configured yet.");
   const state = randomBytes(16).toString("base64url");
   const next = clean(query.get("next"), 120) || "/portal.html";
@@ -1103,8 +1111,8 @@ route("GET", "/auth/google/start", "none", async ({ query }) => {
   });
 });
 route("GET", "/auth/google/callback", "none", async ({ req, query, data: s }) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = env("GOOGLE_CLIENT_ID");
+  const clientSecret = env("GOOGLE_CLIENT_SECRET");
   if (!clientId || !clientSecret) return fail(503, "Google sign-in is not configured yet.");
   const code = clean(query.get("code"), 500);
   const state = clean(query.get("state"), 100);
@@ -1905,7 +1913,7 @@ var api_default = async (req, context) => {
       }
     });
   }
-  const extraOrigins = (process.env.EXTRA_ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
+  const extraOrigins = (env("EXTRA_ALLOWED_ORIGINS") || "").split(",").map((v) => v.trim()).filter(Boolean);
   if (!["GET", "HEAD", "OPTIONS"].includes(method) && !sameOrigin(req, extraOrigins)) {
     return fail(403, "Request rejected: unexpected origin.");
   }
@@ -1950,8 +1958,9 @@ function decode2(base64) {
   return bytes;
 }
 var entry_default = {
-  async fetch(request, env) {
-    if (env && env.RMC_KV) setKvStore(env.RMC_KV);
+  async fetch(request, env2) {
+    globalThis.__RMC_ENV = env2;
+    if (env2 && env2.RMC_KV) setKvStore(env2.RMC_KV);
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       try {

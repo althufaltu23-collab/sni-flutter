@@ -1,4 +1,5 @@
 import { nowISO } from './util.mjs';
+import { env } from './env.mjs';
 
 /**
  * Default content.
@@ -192,7 +193,7 @@ export function defaultSettings() {
     phonePrimary: '9620795869',
     phoneSecondary: '8002349639',
     phoneCard: '8583892931', // the number printed on the menu card
-    whatsapp: process.env.PUBLIC_WHATSAPP_NUMBER || '919620795869',
+    whatsapp: env('PUBLIC_WHATSAPP_NUMBER') || '919620795869',
     email: '',
     serviceAreas: ['Bengaluru', 'Bengaluru Urban', 'Whitefield', 'Electronic City', 'Indiranagar', 'Jayanagar', 'Hebbal', 'Yeshwanthpur'],
     advancePercent: 50,
