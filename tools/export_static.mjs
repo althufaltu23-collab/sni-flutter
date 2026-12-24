@@ -55,6 +55,7 @@ const settings = {
     upiId: '',
     bank: s.bank,
     testimonials: [],
+    googleAuth: false,
   },
 };
 

@@ -17,6 +17,7 @@
  *    owner or the customer who owns the booking.
  *  - No secret ever reaches the browser: only PUBLIC_* style data is returned.
  */
+import { randomBytes } from 'node:crypto';
 import { store, listAll, listJSON, STORES } from './_lib/store.mjs';
 import * as A from './_lib/auth.mjs';
 import {
@@ -140,6 +141,7 @@ function publicSettings(settings) {
     upiId: s.upiId,
     bank: s.bank,
     testimonials: s.testimonials || [],
+    googleAuth: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
   };
 }
 
@@ -487,6 +489,101 @@ route('POST', '/auth/login', 'none', async ({ req, body, data: s, context }) => 
   await throttle.reset();
   const { token } = await A.createSession(s, user);
   return withCookie(ok({ user: A.publicUser(user) }), A.sessionCookie(token));
+});
+
+
+/* ---------------- Google sign-in (optional) ---------------- */
+
+function googleRedirectUri() {
+  const base = (process.env.PUBLIC_SITE_URL || 'https://sni-flutter.aryansjha14.workers.dev').replace(/\/$/, '');
+  return `${base}/api/auth/google/callback`;
+}
+
+route('GET', '/auth/google/start', 'none', async ({ query }) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return fail(503, 'Google sign-in is not configured yet.');
+
+  const state = randomBytes(16).toString('base64url');
+  const next = clean(query.get('next'), 120) || '/portal.html';
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  url.searchParams.set('client_id', clientId);
+  url.searchParams.set('redirect_uri', googleRedirectUri());
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('scope', 'openid email profile');
+  url.searchParams.set('state', state);
+  url.searchParams.set('prompt', 'select_account');
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: url.toString(),
+      'set-cookie': `rmc_oauth=${state}.${encodeURIComponent(next)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+      'cache-control': 'no-store',
+    },
+  });
+});
+
+route('GET', '/auth/google/callback', 'none', async ({ req, query, data: s }) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return fail(503, 'Google sign-in is not configured yet.');
+
+  const code = clean(query.get('code'), 500);
+  const state = clean(query.get('state'), 100);
+  const cookie = A.readCookie(req, 'rmc_oauth') || '';
+  const [cookieState, cookieNext] = cookie.split('.');
+  const next = cookieNext && cookieNext.startsWith('/') ? decodeURIComponent(cookieNext) : '/portal.html';
+
+  if (!code || !state || !cookieState || state !== cookieState) {
+    return fail(400, 'Google sign-in could not be verified. Please go back and try again.');
+  }
+
+  let payload;
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: googleRedirectUri(),
+        grant_type: 'authorization_code',
+      }),
+    });
+    if (!tokenRes.ok) return fail(502, 'Google sign-in failed. Please try again.');
+    const token = await tokenRes.json();
+    const parts = String(token.id_token || '').split('.');
+    if (parts.length < 2) return fail(502, 'Google did not return an identity token.');
+    payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+  } catch {
+    return fail(502, 'Google sign-in failed. Please try again.');
+  }
+
+  if (payload.aud !== clientId) return fail(400, 'Google sign-in could not be verified.');
+  if (payload.exp && payload.exp * 1000 < Date.now()) return fail(400, 'Google sign-in expired. Please try again.');
+  const email = cleanEmail(payload.email);
+  if (!email) return fail(400, 'Google did not share an email address.');
+  if (payload.email_verified === false) return fail(400, 'Please verify your Google email address first.');
+
+  let user = await A.getUserByEmail(s, email);
+  if (!user) {
+    user = await A.createUser(s, {
+      email,
+      password: randomBytes(24).toString('hex'),
+      name: clean(payload.name, 80) || email.split('@')[0],
+      role: 'customer',
+    });
+    user.googleId = payload.sub || '';
+    await A.saveUser(s, user);
+  }
+
+  const { token } = await A.createSession(s, user);
+  return new Response(null, {
+    status: 302,
+    headers: { location: next, 'set-cookie': A.sessionCookie(token), 'cache-control': 'no-store' },
+  });
 });
 
 route('POST', '/auth/logout', 'none', async ({ req, data: s }) => {

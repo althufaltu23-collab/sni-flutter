@@ -90,6 +90,17 @@ async function handleRegister(event) {
 
 async function main() {
   await initSite();
+
+  // Google sign-in (shown only when the site has Google OAuth configured).
+  const googleBox = document.querySelector('[data-google-auth]');
+  if (googleBox && window.RMC_SETTINGS && window.RMC_SETTINGS.googleAuth) {
+    const link = googleBox.querySelector('[data-google-link]');
+    if (link) {
+      const next = qs('next');
+      link.href = `/api/auth/google/start${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+    }
+    googleBox.hidden = false;
+  }
   document.querySelectorAll('[data-tab]').forEach((tab) => {
     tab.addEventListener('click', () => showTab(tab.getAttribute('data-tab')));
   });
