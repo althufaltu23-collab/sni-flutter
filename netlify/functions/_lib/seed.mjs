@@ -139,10 +139,22 @@ const EXTRA_DISHES = [
   ['Payasam', 'desserts', 'veg'],
   ['Mango Lassi', 'beverages', 'veg'],
   ['Buttermilk', 'beverages', 'veg'],
+  ['Paneer Tikka Masala', 'main-course', 'veg'],
+  ['Kadai Vegetable', 'main-course', 'veg'],
+  ['Chana Masala', 'main-course', 'veg'],
+  ['Rajma Masala', 'main-course', 'veg'],
+  ['Aloo Matar', 'main-course', 'veg'],
+  ['Veg Kofta', 'main-course', 'veg'],
+  ['Mushroom Masala', 'main-course', 'veg'],
+  ['Veg Hyderabadi', 'main-course', 'veg'],
+  ['Vegetable Fried Rice', 'rice-biryani', 'veg'],
+  ['Paneer Pulao', 'rice-biryani', 'veg'],
+  ['Kulcha', 'indian-breads', 'veg'],
+  ['Gajar Halwa', 'desserts', 'veg'],
 ];
 
 const PHOTO_BASE = 'https://althufaltu23-collab.github.io/sni-flutter/assets/img/dishes/';
-const PHOTO_SLUGS = new Set(["aloo-gobi", "aloo-tikki-chaat", "bhel-puri", "bhindi-masala", "bisi-bele-bath", "boondi-raita", "butter-naan", "buttermilk", "chilli-paneer", "coffee", "cookies", "crispy-baby-corn", "curd-rice", "dahi-bhalla", "dahi-puri", "dal-makhani", "dal-tadka", "dinner-menu", "dum-aloo", "french-fries", "fresh-lime-juice", "fruit-custard", "garlic-naan", "green-salad", "gulab-jamun", "hara-bhara-kabab", "ice-cream", "jalebi", "jeera-rice", "kachumber-salad", "kadai-paneer", "kesari-bath", "lachha-paratha", "lemon-rice", "live-chaat-counter", "lunch-menu", "malai-kofta", "mango-lassi", "masala-dosa", "medu-vada", "mini-veg-sandwich", "missi-roti", "mix-vegetable", "moong-dal-halwa", "mushroom-pepper-fry", "navratan-korma", "palak-paneer", "paneer-butter-masala", "paneer-malai-tikka", "pani-puri", "papad", "papdi-chaat", "payasam", "pickle", "plain-naan", "poha", "pudina-paratha", "rabri", "raj-kachori", "rasmalai", "samosa", "set-dosa", "shahi-paneer", "steamed-rice", "tandoori-roti", "tea", "tomato-rice", "veg-biryani", "veg-cutlet", "veg-kolhapuri", "veg-manchurian", "veg-puff", "veg-pulao", "veg-seekh-kebab", "veg-upma"]);
+const PHOTO_SLUGS = new Set(["aloo-gobi", "aloo-matar", "aloo-tikki-chaat", "bhel-puri", "bhindi-masala", "bisi-bele-bath", "boondi-raita", "butter-naan", "buttermilk", "chana-masala", "chilli-paneer", "coffee", "cookies", "crispy-baby-corn", "curd-rice", "dahi-bhalla", "dahi-puri", "dal-makhani", "dal-tadka", "dinner-menu", "dum-aloo", "french-fries", "fresh-lime-juice", "fruit-custard", "gajar-halwa", "garlic-naan", "green-salad", "gulab-jamun", "hara-bhara-kabab", "ice-cream", "jalebi", "jeera-rice", "kachumber-salad", "kadai-paneer", "kadai-vegetable", "kesari-bath", "kulcha", "lachha-paratha", "lemon-rice", "live-chaat-counter", "lunch-menu", "malai-kofta", "mango-lassi", "masala-dosa", "medu-vada", "mini-veg-sandwich", "missi-roti", "mix-vegetable", "moong-dal-halwa", "mushroom-masala", "mushroom-pepper-fry", "navratan-korma", "palak-paneer", "paneer-butter-masala", "paneer-malai-tikka", "paneer-pulao", "paneer-tikka-masala", "pani-puri", "papad", "papdi-chaat", "payasam", "pickle", "plain-naan", "poha", "pudina-paratha", "rabri", "raj-kachori", "rajma-masala", "rasmalai", "samosa", "set-dosa", "shahi-paneer", "steamed-rice", "tandoori-roti", "tea", "tomato-rice", "veg-biryani", "veg-cutlet", "veg-hyderabadi", "veg-kofta", "veg-kolhapuri", "veg-manchurian", "veg-puff", "veg-pulao", "veg-seekh-kebab", "veg-upma", "vegetable-fried-rice"]);
 
 function photoSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

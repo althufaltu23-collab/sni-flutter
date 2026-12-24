@@ -192,7 +192,7 @@ function clearGlobals() {
   await waitFor(() => window.document.querySelectorAll('[data-chip]').length > 0);
   const cards = window.document.querySelectorAll('[data-dish-grid] .dish').length;
   check('menu: no runtime errors', errors.length === 0, errors.join(' | '));
-  check('menu: renders every dish', cards === 75, `found ${cards}`);
+  check('menu: renders every dish', cards === 87, `found ${cards}`);
   check('menu: category chips rendered', window.document.querySelectorAll('[data-chip]').length === 14);
   check(
     'menu: quotation-only dishes show the right label',
@@ -210,8 +210,8 @@ function clearGlobals() {
   // filter by category
   const chip = [...window.document.querySelectorAll('[data-chip]')].find((c) => c.textContent === 'Desserts');
   chip.click();
-  await waitFor(() => window.document.querySelectorAll('[data-dish-grid] .dish').length === 8);
-  check('menu: category filter narrows the list', window.document.querySelectorAll('[data-dish-grid] .dish').length === 8);
+  await waitFor(() => window.document.querySelectorAll('[data-dish-grid] .dish').length === 9);
+  check('menu: category filter narrows the list', window.document.querySelectorAll('[data-dish-grid] .dish').length === 9);
 
   // search
   [...window.document.querySelectorAll('[data-chip]')].find((c) => c.textContent === 'All dishes').click();
@@ -449,7 +449,7 @@ function clearGlobals() {
   window.document.querySelector('[data-section="menu"]').click();
   await waitFor(() => window.document.querySelector('#admin-main').textContent.includes('Menu management'), { timeout: 3000 });
   await waitFor(() => window.document.querySelectorAll('[data-edit-dish]').length > 0, { timeout: 3000 });
-  check('admin: menu table lists dishes', window.document.querySelectorAll('[data-edit-dish]').length === 75, `${window.document.querySelectorAll('[data-edit-dish]').length}`);
+  check('admin: menu table lists dishes', window.document.querySelectorAll('[data-edit-dish]').length === 87, `${window.document.querySelectorAll('[data-edit-dish]').length}`);
 
   // open the dish editor modal
   window.document.querySelector('[data-edit-dish]').click();

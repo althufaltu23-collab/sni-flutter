@@ -107,7 +107,7 @@ let menu;
     menu.dishes.some((d) => d.name === 'Veg Biryani') && menu.dishes.some((d) => d.name === 'Raj Kachori'),
   );
   check('menu card is pure vegetarian, so no dish is marked non-veg', menu.dishes.every((d) => d.diet !== 'nonveg'));
-  check('menu carries the full dish list', menu.dishes.length === 75, `got ${menu.dishes.length}`);
+  check('menu carries the full dish list', menu.dishes.length === 87, `got ${menu.dishes.length}`);
   check('no prices are invented (all quotation-only)', menu.dishes.every((d) => d.price === null));
   check('no ingredients are invented', menu.dishes.every((d) => d.ingredients === ''));
 }
