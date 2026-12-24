@@ -63,5 +63,20 @@ for (const file of files) {
   }
 }
 
+// Dish photos live only on the static host (they are not inlined into the
+// Cloudflare Worker bundle, which has a size limit).
+const PHOTOS = '/scratch/work/photos_small';
+try {
+  const names = (await fs.readdir(PHOTOS)).filter((f) => f.endsWith('.jpg'));
+  if (names.length) {
+    const target = path.join(OUT, 'assets', 'img', 'dishes');
+    await fs.mkdir(target, { recursive: true });
+    for (const name of names) await fs.copyFile(path.join(PHOTOS, name), path.join(target, name));
+    console.log(`copied ${names.length} dish photos`);
+  }
+} catch {
+  console.log('no dish photos folder found, skipping');
+}
+
 await fs.writeFile(path.join(OUT, '.nojekyll'), '', 'utf8');
 console.log(`static build ready in dist/ (${files.length} files, ${changed} rewritten)`);

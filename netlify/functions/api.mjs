@@ -114,7 +114,7 @@ function publicDish(dish) {
     price: typeof dish.price === 'number' ? dish.price : null,
     available: dish.available !== false,
     featured: Boolean(dish.featured),
-    image: dish.imageKey ? `/api/image/${dish.imageKey}` : '',
+    image: dish.image || (dish.imageKey ? `/api/image/${dish.imageKey}` : ''),
     order: dish.order || 0,
   };
 }

@@ -30,7 +30,7 @@ const menu = {
     price: typeof d.price === 'number' ? d.price : null,
     available: true,
     featured: Boolean(d.featured),
-    image: '',
+    image: d.image || '',
     order: d.order || 0,
   })),
   publishedAt: null,

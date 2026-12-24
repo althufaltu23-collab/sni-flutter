@@ -13,7 +13,7 @@ Editing rules:
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_URL = "https://ranjith-modi-catering-goio.netlify.app"
+SITE_URL = "https://sni-flutter.aryansjha14.workers.dev"
 LAYOUT = (ROOT / "tools" / "layout.html").read_text(encoding="utf-8")
 
 NAV = [
@@ -181,7 +181,10 @@ def build():
             .replace("{{MOBILE_NAV}}", mobile_nav_html(page["slug"]))
             .replace("{{BODY}}", body)
             .replace("{{SCRIPTS}}", scripts)
-            .replace("{{JSONLD}}", page.get("jsonld", ""))
+            .replace(
+                "{{JSONLD}}",
+                f'<script type="application/ld+json">\n{page["jsonld"]}\n</script>' if page.get("jsonld") else "",
+            )
             .replace(
                 "{{ROBOTS}}",
                 '<meta name="robots" content="noindex, nofollow">'

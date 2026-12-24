@@ -108,9 +108,49 @@ const MENU_CARD = [
   ['Dinner Menu', 'packages', null],
 ];
 
+
+// Extra pure-veg dishes added to give the menu more choice (same kitchen style).
+const EXTRA_DISHES = [
+  ['Medu Vada', 'breakfast', 'veg'],
+  ['Kesari Bath', 'breakfast', 'veg'],
+  ['Bisi Bele Bath', 'breakfast', 'veg'],
+  ['Set Dosa', 'breakfast', 'veg'],
+  ['Samosa', 'snacks', 'veg'],
+  ['Veg Cutlet', 'snacks', 'veg'],
+  ['Veg Puff', 'snacks', 'veg'],
+  ['Chilli Paneer', 'starters', 'veg'],
+  ['Hara Bhara Kabab', 'starters', 'veg'],
+  ['Mushroom Pepper Fry', 'starters', 'veg'],
+  ['Dahi Puri', 'chaat', 'veg'],
+  ['Bhel Puri', 'chaat', 'veg'],
+  ['Palak Paneer', 'main-course', 'veg'],
+  ['Malai Kofta', 'main-course', 'veg'],
+  ['Aloo Gobi', 'main-course', 'veg'],
+  ['Bhindi Masala', 'main-course', 'veg'],
+  ['Veg Manchurian', 'main-course', 'veg'],
+  ['Curd Rice', 'rice-biryani', 'veg'],
+  ['Lemon Rice', 'rice-biryani', 'veg'],
+  ['Tomato Rice', 'rice-biryani', 'veg'],
+  ['Plain Naan', 'indian-breads', 'veg'],
+  ['Pudina Paratha', 'indian-breads', 'veg'],
+  ['Kachumber Salad', 'salad-accompaniments', 'veg'],
+  ['Jalebi', 'desserts', 'veg'],
+  ['Fruit Custard', 'desserts', 'veg'],
+  ['Payasam', 'desserts', 'veg'],
+  ['Mango Lassi', 'beverages', 'veg'],
+  ['Buttermilk', 'beverages', 'veg'],
+];
+
+const PHOTO_BASE = 'https://althufaltu23-collab.github.io/sni-flutter/assets/img/dishes/';
+const PHOTO_SLUGS = new Set(["aloo-gobi", "aloo-tikki-chaat", "bhel-puri", "bisi-bele-bath", "boondi-raita", "butter-naan", "buttermilk", "chilli-paneer", "coffee", "cookies", "crispy-baby-corn", "curd-rice", "dahi-bhalla", "dahi-puri", "dal-makhani", "dal-tadka", "dum-aloo", "french-fries", "fresh-lime-juice", "fruit-custard", "garlic-naan", "green-salad", "gulab-jamun", "ice-cream", "jalebi", "jeera-rice", "kachumber-salad", "kadai-paneer", "kesari-bath", "lachha-paratha", "lemon-rice", "malai-kofta", "mango-lassi", "masala-dosa", "medu-vada", "mini-veg-sandwich", "moong-dal-halwa", "navratan-korma", "palak-paneer", "paneer-butter-masala", "paneer-malai-tikka", "pani-puri", "papad", "papdi-chaat", "payasam", "pickle", "plain-naan", "pudina-paratha", "rabri", "raj-kachori", "rasmalai", "samosa", "set-dosa", "shahi-paneer", "steamed-rice", "tandoori-roti", "tea", "veg-biryani", "veg-kolhapuri", "veg-pulao", "veg-seekh-kebab", "veg-upma"]);
+
+function photoSlug(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export function defaultDishes() {
   const counters = {};
-  return MENU_CARD.map(([name, categoryId, diet]) => {
+  return [...MENU_CARD, ...EXTRA_DISHES].map(([name, categoryId, diet]) => {
     counters[categoryId] = (counters[categoryId] || 0) + 1;
     return {
       id: `dsh_${categoryId}_${counters[categoryId]}`,
@@ -124,6 +164,7 @@ export function defaultDishes() {
       available: true,
       featured: false,
       imageKey: '',
+      image: PHOTO_SLUGS.has(photoSlug(name)) ? `${PHOTO_BASE}${photoSlug(name)}.jpg` : '',
       order: counters[categoryId],
       placeholder: false,
       createdAt: nowISO(),
