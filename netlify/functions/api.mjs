@@ -1545,6 +1545,20 @@ export default async (req, context) => {
     return response instanceof Response ? response : ok(response || {});
   } catch (err) {
     console.error('API error', pathname, err);
+    // Keep the last unexpected error in the store so it can be inspected from
+    // the dashboard/API instead of only in the runtime logs.
+    try {
+      const dbg = await data();
+      await dbg.setJSON('debug/last-error', {
+        path: pathname,
+        method,
+        message: String((err && err.message) || err),
+        stack: String((err && err.stack) || '').slice(0, 1500),
+        at: nowISO(),
+      });
+    } catch {
+      /* never let logging break the response */
+    }
     return fail(500, 'Something went wrong on our side. Please try again or call us.');
   }
 };

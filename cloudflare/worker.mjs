@@ -1957,6 +1957,17 @@ var api_default = async (req, context) => {
     return response instanceof Response ? response : ok(response || {});
   } catch (err) {
     console.error("API error", pathname, err);
+    try {
+      const dbg = await data();
+      await dbg.setJSON("debug/last-error", {
+        path: pathname,
+        method,
+        message: String(err && err.message || err),
+        stack: String(err && err.stack || "").slice(0, 1500),
+        at: nowISO()
+      });
+    } catch {
+    }
     return fail(500, "Something went wrong on our side. Please try again or call us.");
   }
 };
